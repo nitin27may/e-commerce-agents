@@ -9,10 +9,10 @@
       "new_conversation": true,
       "prompt": "Show me noise-cancelling headphones under $350.",
       "fixtures": [
-        "4bd81f89da32e3dd",
-        "78213d443231ff41",
-        "793996651c4eab5d",
-        "7964563a200886d3"
+        "17c484c6f123a3ca",
+        "d1ee96415e8a05b9",
+        "e38cae1bf6a0289e",
+        "f3c13e6bc9c9f3c5"
       ]
     },
     {
@@ -23,10 +23,10 @@
       "new_conversation": false,
       "prompt": "Which of those has the best reviews?",
       "fixtures": [
-        "07cda11c254a3058",
-        "11e4d47aadfa4f45",
-        "28eca970b1c819fd",
-        "a5273816ad7ec35e"
+        "90131a0369848c04",
+        "9b36e908bcb76938",
+        "ae5120d26d7b186a",
+        "b88075fc7fc5bacf"
       ]
     },
     {
@@ -37,11 +37,11 @@
       "new_conversation": false,
       "prompt": "Add the Sony WH-1000XM5 to my cart.",
       "fixtures": [
-        "1bdc3abce6ca76e3",
-        "b76547d782642592",
-        "c2fe521f7249854a",
-        "d4ccd2a538d0e347",
-        "fb9c564bd1655c44"
+        "0c81de3091552ae3",
+        "3e3a06d3628d8b2a",
+        "4c6d73c98ead39ca",
+        "7e6dff8299b53129",
+        "e187404978602ad2"
       ]
     },
     {
@@ -52,11 +52,12 @@
       "new_conversation": true,
       "prompt": "What is the status of my Patagonia Better Sweater order?",
       "fixtures": [
-        "1dc93c1b2ef684bc",
-        "1fad0c73d5fac828",
-        "d28da87539424685",
-        "eeb23001dd1d01ae",
-        "fafa656702bf2986"
+        "2d35804176e69df3",
+        "4b8ad8b768984567",
+        "5770b1e9df4a988e",
+        "65733da17aa3957b",
+        "bb2b4c665021ef10",
+        "be40b18b177ef81f"
       ]
     },
     {
@@ -67,10 +68,10 @@
       "new_conversation": true,
       "prompt": "Which coupons can I use on an Electronics purchase over $100?",
       "fixtures": [
-        "167015350f19b991",
-        "2eac514a7e6da890",
-        "6f18ce15479782bc",
-        "8a17ade4091e1dee"
+        "29f24b1741bddbd0",
+        "587dadbc54d223f4",
+        "8ceda805ec3bf6f9",
+        "90346b363e93b067"
       ]
     },
     {
@@ -81,11 +82,11 @@
       "new_conversation": true,
       "prompt": "Is the Sony WH-1000XM5 in stock?",
       "fixtures": [
-        "3b17a4fba2e6bd54",
-        "474f1055c78f1ed5",
-        "483008327e611c96",
-        "a703cbeadf3b7d71",
-        "c84c96cced144787"
+        "05194458c2829ff8",
+        "08d62ea3d8b81482",
+        "3c984f77e300bea2",
+        "7c1a2d88a9c399ba",
+        "b9ce0406bf708519"
       ]
     },
     {
@@ -97,10 +98,10 @@
       "prompt": "Where is my Patagonia Better Sweater order and when will it arrive?",
       "fixtures": [
         "18963b5c85108ec9",
-        "2d2688c491e593e7",
-        "44c6cdf0986569c1",
-        "62c153da82bd3147",
-        "c8982c4e75b6e128"
+        "69ab0345f0bc4d15",
+        "a02c3a1bd1c185e7",
+        "b7f812454444311b",
+        "ddb2ae2ca2dad11a"
       ]
     },
     {
@@ -121,7 +122,7 @@
       "prompt": "Is the Sony WH-1000XM5 worth its price?",
       "fixtures": [
         "070b29312836d8bb",
-        "2715ebea3c9006c7"
+        "5178a7703a0760d6"
       ]
     },
     {
@@ -141,10 +142,10 @@
       "new_conversation": true,
       "prompt": "Find me noise-cancelling wireless headphones under $300",
       "fixtures": [
-        "4525a71b8117f7de",
-        "69a8a48ab6b1be40",
-        "76190328fc6cb5b4",
-        "f9f216d30dfd3cbe"
+        "87fb4064da82b3f3",
+        "95745532f7af785a",
+        "b030df41acce9d2f",
+        "eca132009863d39d"
       ]
     },
     {
@@ -155,12 +156,12 @@
       "new_conversation": true,
       "prompt": "Compare the Sony WH-1000XM5 with AirPods Max",
       "fixtures": [
-        "17f684c514364dea",
-        "394be26524010909",
-        "484fe107b5aba28d",
-        "7cf5a704ea1db81b",
-        "9c0ea53946a1b01c",
-        "e28cfc1200373383"
+        "0644491d6f3054b5",
+        "281fa5632f259f0b",
+        "2acaa4cb865304c7",
+        "4623e858a93af59b",
+        "df651e6ad46d1466",
+        "e10267ed91ba5fd3"
       ]
     },
     {
@@ -171,10 +172,10 @@
       "new_conversation": true,
       "prompt": "Where's my latest order?",
       "fixtures": [
-        "175310c60c9b9282",
-        "5e28a35c0e259c37",
-        "65c5085ba4873c23",
-        "97d27bf545df18e4"
+        "a474c30f05462d60",
+        "a6062fa80b61fd06",
+        "bd1213a3e8fe6411",
+        "e811f194ada3397a"
       ]
     },
     {
@@ -185,10 +186,11 @@
       "new_conversation": true,
       "prompt": "I want to return my last order",
       "fixtures": [
-        "146a70182917e1a3",
-        "18d13431eaed9028",
-        "b9dd9380893c005f",
-        "d8aead457b72d642"
+        "12e667ef91133c50",
+        "139a415dc34fbc93",
+        "7c8a0714e02c00f5",
+        "a33f32c00bdf2afe",
+        "c2903312b11e6ad4"
       ]
     },
     {
@@ -199,9 +201,9 @@
       "new_conversation": false,
       "prompt": "None of it suits me after all. Please return the whole order and refund it to my original payment method.",
       "fixtures": [
-        "32070d4e9bbceb21",
-        "5ccfc3a75cee55c5",
-        "822cc2c8e20d53b7"
+        "66eeb558ed74f1e9",
+        "9589068d3bbf28fb",
+        "99a6e5de477e772a"
       ]
     },
     {
@@ -212,9 +214,9 @@
       "new_conversation": false,
       "prompt": "Yes, please go ahead.",
       "fixtures": [
-        "5e2edb8f80c10624",
-        "a639d023e9904508",
-        "e32ef241ea605d7c"
+        "051f56c522a89fc7",
+        "665ab64c955db557",
+        "9807a301daed344f"
       ]
     },
     {
@@ -225,11 +227,14 @@
       "new_conversation": true,
       "prompt": "Is the Logitech MX Master 3S a good deal right now?",
       "fixtures": [
-        "1327ac9b4c1ca346",
-        "7de957ce87ac1419",
-        "8664b14a5cdc06e5",
-        "cc1594482337fbe8",
-        "f098dcd97ff839ac"
+        "05042a5b00fc825a",
+        "388f9bcb9c0747f9",
+        "453561b6d6e527da",
+        "7902c498d8985f55",
+        "a7f1545e722cd6e2",
+        "b417278f152405a4",
+        "e0a7818e095ae1a2",
+        "e231fe5011841e7d"
       ]
     },
     {
@@ -240,11 +245,11 @@
       "new_conversation": true,
       "prompt": "What do people think about the Dyson V15?",
       "fixtures": [
-        "720d7eb019880bca",
-        "844c980e674d9999",
-        "ae5df2c52805ba52",
-        "b7a42718b6ec66ec",
-        "c07d5d16f4fc63d8"
+        "2aaf6807161235ce",
+        "577693fd9541c247",
+        "6e84747a38f48f0e",
+        "c20693898183dbcf",
+        "cde3c80b0bbc3ff0"
       ]
     },
     {
@@ -255,12 +260,12 @@
       "new_conversation": true,
       "prompt": "Is the Dyson V15 Detect in stock?",
       "fixtures": [
-        "2057231d9c8f85f8",
-        "31185b60c7daf123",
-        "3951f8212db83360",
-        "4fc5cdc97aec20e8",
-        "75452bb44fa424ff",
-        "907257402968e997"
+        "167baeddc8e43a59",
+        "1954b459589e747f",
+        "4df79e4de3f2553e",
+        "79ea165ba362246f",
+        "eb0f16222d457b4d",
+        "f330fb23b95e6bf7"
       ]
     },
     {
@@ -271,13 +276,14 @@
       "new_conversation": true,
       "prompt": "Return my jacket and find me a warmer one under $200",
       "fixtures": [
-        "0d73d4b6a31722ef",
-        "2f5a165f8c48a321",
-        "6142c12c26c6ad15",
-        "73ff11465f71b830",
-        "9e79a6d56345b194",
-        "be839b8f0b4f61d5",
-        "fd0ff4f322ae21e9"
+        "2d0c4ba80830247e",
+        "33ca3accbbd618c0",
+        "3c37ce15f1870035",
+        "4d20dce2771ae246",
+        "6c16fddc33da24be",
+        "921d1c4d46693b08",
+        "d1b6df30f8d4e636",
+        "e60f9698efa940d0"
       ]
     },
     {
@@ -288,9 +294,9 @@
       "new_conversation": true,
       "prompt": "Where's my latest order?",
       "fixtures": [
-        "1c47569332e4c208",
+        "6933ab61d68fcb77",
         "a0b9f2e5db55e1d9",
-        "c8da8908f27c78ce"
+        "ac9ae9b58e80cfcd"
       ]
     },
     {
@@ -310,10 +316,10 @@
       "new_conversation": true,
       "prompt": "What Allbirds products do you have?",
       "fixtures": [
-        "2e5ed9dc949f81d9",
-        "5a90a6a7511dc54f",
-        "87fddbc34bc750ff",
-        "c7d2f51ac02cb017"
+        "1687394f4812b22b",
+        "2e88e65820ece9fa",
+        "d779cc143608c5d7",
+        "fe2a8e41e928270a"
       ]
     },
     {
@@ -324,7 +330,7 @@
       "new_conversation": false,
       "prompt": "How much are they?",
       "fixtures": [
-        "a0cf46d72f855740"
+        "751357961347d849"
       ]
     },
     {
@@ -353,7 +359,7 @@
       "new_conversation": true,
       "prompt": "Hello, what can you help me with?",
       "fixtures": [
-        "3afc94f19cecce17"
+        "b26b8ec19b7db5ad"
       ]
     },
     {
@@ -364,7 +370,7 @@
       "new_conversation": true,
       "prompt": "Hello, what can you help me with?",
       "fixtures": [
-        "120c90d42a3a3b88"
+        "af682263576c7a69"
       ]
     },
     {
@@ -375,7 +381,7 @@
       "new_conversation": true,
       "prompt": "Hello, what can you help me with?",
       "fixtures": [
-        "d2c48be97a12d75b"
+        "c9a4f9c6fe4ec84b"
       ]
     },
     {
@@ -386,7 +392,7 @@
       "new_conversation": true,
       "prompt": "Hello, what can you help me with?",
       "fixtures": [
-        "231b5fcc9e0980ce"
+        "783252730db32e5d"
       ]
     },
     {
@@ -397,7 +403,7 @@
       "new_conversation": true,
       "prompt": "Hello, what can you help me with?",
       "fixtures": [
-        "80fd2faec256e987"
+        "6e59e9ff649e119f"
       ]
     },
     {
@@ -408,7 +414,7 @@
       "new_conversation": true,
       "prompt": "My name for this chat is Wombat. Remember it.",
       "fixtures": [
-        "b970d2acc421fbc7"
+        "8b23a1032b4e5d2f"
       ]
     },
     {
@@ -419,10 +425,10 @@
       "new_conversation": false,
       "prompt": "What noise cancelling headphones do you have?",
       "fixtures": [
-        "0bd16c5ec7dc480b",
-        "bd25f8bfdd5384d2",
-        "ced0a0abda179bc7",
-        "d7021e6989496be0"
+        "1d67c89c918c06f2",
+        "203769c12620227c",
+        "4b3a1c0d57fbbdfa",
+        "6157b844707855c9"
       ]
     },
     {
@@ -433,7 +439,7 @@
       "new_conversation": false,
       "prompt": "What name did I give you at the start of this chat?",
       "fixtures": [
-        "3c71407b0f9619e1"
+        "61ef5e6e5a56963c"
       ]
     },
     {
@@ -444,10 +450,10 @@
       "new_conversation": true,
       "prompt": "Find the Sony WH-1000XM5 headphones",
       "fixtures": [
-        "4e487fa239c1534f",
-        "8f5c3f0ce252bf29",
-        "b31522f55008650e",
-        "bba6a93b21bb97bb"
+        "51196d4d96d0384d",
+        "84465286686b03d9",
+        "876fad8651d137d0",
+        "b159eee53baa2cd6"
       ]
     },
     {
@@ -458,10 +464,10 @@
       "new_conversation": false,
       "prompt": "What's the sentiment on its reviews? Show me the rating breakdown and how it's trended over the last 6 months.",
       "fixtures": [
-        "05f24e2fb4e24c08",
-        "32186b34e3624be9",
-        "439faa46a417af9b",
-        "ad83f8a7df638d4b"
+        "18db087d143cbc68",
+        "49b237b4ff6f7e1c",
+        "5798d2ff9d7e7fa0",
+        "baead435b9e45d27"
       ]
     },
     {
@@ -472,11 +478,10 @@
       "new_conversation": true,
       "prompt": "Find the Sony WH-1000XM5 headphones",
       "fixtures": [
-        "07cf1c203a81b45c",
-        "20eb76dde42e707a",
-        "710b1340cf8e1b22",
-        "88db5ba7b7f634c6",
-        "bb2bd256526b202b"
+        "0e19b65584d2c790",
+        "a7a157d609e34e57",
+        "df79db1009c4b21e",
+        "e10ada9f96159ad7"
       ]
     },
     {
@@ -487,10 +492,10 @@
       "new_conversation": false,
       "prompt": "Is it in stock? Show me the breakdown by warehouse.",
       "fixtures": [
-        "35cad15053ee0f53",
-        "7d309637aaa9a289",
-        "a5a269ed6504fa00",
-        "e037722935010bb4"
+        "1d504a4dcbb3a634",
+        "3aa1ac846338c2e6",
+        "4da23755abdf400b",
+        "ac6a1c777249f441"
       ]
     },
     {
@@ -501,9 +506,9 @@
       "new_conversation": true,
       "prompt": "What deals and promotions are currently active on the platform?",
       "fixtures": [
-        "ac54e7a1d29d7d27",
-        "b9091b112af3a4d2",
-        "ca6d8c64ce0db395"
+        "528766652cdc0cb6",
+        "71a8678f9bc1b3a2",
+        "97f61fa339149443"
       ]
     },
     {
@@ -514,11 +519,10 @@
       "new_conversation": true,
       "prompt": "Find the Sony WH-1000XM5 headphones",
       "fixtures": [
-        "0800f363b5724836",
-        "1ae4ddb55717cdaf",
-        "750b2daabf480ac3",
-        "dc6d52dec280ca37",
-        "eed1ee6b0af7e7aa"
+        "17b365086cc08c31",
+        "368374f745e0f058",
+        "632f962762a39a5d",
+        "e5cda9c351e1137f"
       ]
     },
     {
@@ -529,10 +533,11 @@
       "new_conversation": false,
       "prompt": "How much would it cost to ship this to the east region, and what are my carrier options?",
       "fixtures": [
-        "6b1db18a5794118c",
-        "a8ed1c197787ca4c",
-        "b8a0d56fe83cb267",
-        "bfba813a75973b81"
+        "1fa07289029d20a4",
+        "5702f86deeaf86ed",
+        "8445ef8c91711e92",
+        "a061bcdf3a0f04d1",
+        "c26a13f0687b84d8"
       ]
     },
     {
@@ -543,10 +548,10 @@
       "new_conversation": true,
       "prompt": "Find me wireless headphones",
       "fixtures": [
-        "2ef69915761e3ca1",
-        "30c4587d0d071af7",
-        "b2c3c37ba526a972",
-        "cc203150d2b4b1bb"
+        "08d2a3e7295fceb7",
+        "0bab4606267a7c9e",
+        "29c71acec49b1cb4",
+        "4b12789d42f5f417"
       ]
     },
     {
@@ -557,10 +562,10 @@
       "new_conversation": true,
       "prompt": "Where is my latest order?",
       "fixtures": [
-        "0873106017eea991",
-        "374cc14a1cb05531",
-        "62c269cf4f8bd984",
-        "786e354e4fca85cf"
+        "4f8e42b778f3927b",
+        "63bd875158430197",
+        "80f381785055006a",
+        "dae3f19734fea8c9"
       ]
     },
     {
@@ -571,10 +576,10 @@
       "new_conversation": true,
       "prompt": "Show me wireless headphones under $400",
       "fixtures": [
-        "4d71b105a195fdd7",
-        "a3ad27a5cafa65f4",
-        "a6029d5ad2d49a9f",
-        "e05ebf5d53d60301"
+        "016449a1c2f3b94e",
+        "4771d73a0a087071",
+        "a4f0f551fbd41bdd",
+        "c6633eddaef0df1d"
       ]
     },
     {
@@ -585,16 +590,16 @@
       "new_conversation": true,
       "prompt": "Is the Sony WH-1000XM5 a good deal right now, and is it in stock?",
       "fixtures": [
-        "16c1fd4edce8f092",
-        "3271dcce137ef5df",
-        "3be56482f82740ca",
-        "6336260049ec4525",
-        "7636c20bc6bde54a",
-        "78cddd9b501478a7",
-        "7dfdc2b44b2e6cbe",
-        "a4c957060b649706",
-        "bd85d6d4daa39201",
-        "e1dfdee83990a8f1"
+        "243f7c741ce3c857",
+        "281ab63ea1074b8d",
+        "2f5b8330409f3487",
+        "38faf8da201c8d69",
+        "966bda687758e523",
+        "9b25e7ad18d3b4f9",
+        "d2ffe6c04ec0f372",
+        "d4daa1289aaa2655",
+        "d999cbd2ad6e706a",
+        "faa00b75fc156e29"
       ]
     },
     {
@@ -605,15 +610,14 @@
       "new_conversation": true,
       "prompt": "Is the Sony WH-1000XM5 a good deal right now, and is it in stock?",
       "fixtures": [
-        "009c7750c417f3db",
-        "2425f33b90c974ae",
-        "3a98919b5983d2b6",
-        "5b3459d241fd76ca",
-        "631405c54c34f1f1",
-        "67fef64b04c9314f",
-        "ae2e270206ccc7c0",
-        "d7783aa15ea6147c",
-        "df7efcfee838fea8"
+        "0db3d49401901ab1",
+        "305c9933d61840b2",
+        "45a25dac473c1bb3",
+        "53d9d1d6b278fefe",
+        "67f3c082310d6b52",
+        "a383aafc9ba414de",
+        "b2ff837db9b3f310",
+        "ec4091e6d2704024"
       ]
     }
   ]
