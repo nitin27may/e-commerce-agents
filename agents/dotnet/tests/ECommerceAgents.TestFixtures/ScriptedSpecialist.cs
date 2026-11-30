@@ -72,9 +72,13 @@ public sealed class ScriptedSpecialist : IAsyncDisposable
         {
             var saved = new Dictionary<string, string?>();
             // The product default is A2A_IDENTITY=token. These scripted specialists are driven the way a caller with plain
-            // X-User-* headers would (protocol conformance, task limits); tests about the identity modes pass their own.
+            // X-User-* headers would (protocol conformance, task limits), so with no mode given they run as both. A mode
+            // from the test (env) or from the process (scripts/a2a-interop.sh starts a token-mode host) always wins.
             var effective = new Dictionary<string, string>(env ?? new Dictionary<string, string>());
-            effective.TryAdd("A2A_IDENTITY", "both");
+            if (Environment.GetEnvironmentVariable("A2A_IDENTITY") is null)
+            {
+                effective.TryAdd("A2A_IDENTITY", "both");
+            }
             foreach (var (key, value) in effective)
             {
                 saved[key] = Environment.GetEnvironmentVariable(key);
