@@ -108,7 +108,7 @@ public sealed class HandoffMode(AgentSettings settings, A2AClient a2a, PromptLoa
             .WithAutonomousMode(turnLimit: _settings.HandoffMaxTurns, agents: [triage])
             .Build();
 
-        var messages = new List<ChatMessage> { new(ChatRole.User, message) };
+        var messages = ConversationInput(ctx.History, message);
 
         await using StreamingRun run = await InProcessExecution
             .RunStreamingAsync(workflow, messages, cancellationToken: ct);
@@ -178,6 +178,28 @@ public sealed class HandoffMode(AgentSettings settings, A2AClient a2a, PromptLoa
         }
 
         return new ModeRunResult(answer, involved, involved.Count);
+    }
+
+    /// <summary>
+    /// The workflow's input: the earlier turns, then the new message.
+    /// </summary>
+    /// <remarks>
+    /// The triage agent decides who answers, so it must see what "it" or "that order" refers to; without the earlier turns
+    /// every follow-up was routed as a brand-new question. Earlier turns carry <see cref="RemoteSpecialistChatClient.FromHistoryKey"/>:
+    /// a remote specialist rebuilds the conversation from the session itself, so <see cref="RemoteSpecialistChatClient"/>
+    /// does not send them to it a second time. With no earlier turns the input is just the message.
+    /// </remarks>
+    public static List<ChatMessage> ConversationInput(IReadOnlyList<HistoryEntry>? history, string message)
+    {
+        var messages = ConversationHistory.Earlier(history, message)
+            .Select(h => new ChatMessage(h.Role == "assistant" ? ChatRole.Assistant : ChatRole.User, h.Content)
+            {
+                AdditionalProperties = new AdditionalPropertiesDictionary { [RemoteSpecialistChatClient.FromHistoryKey] = true },
+            })
+            .ToList();
+
+        messages.Add(new ChatMessage(ChatRole.User, message));
+        return messages;
     }
 
     /// <summary>

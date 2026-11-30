@@ -83,6 +83,7 @@ public sealed class AgentAuthMiddlewareInterAgentTests
             JwtSecret = new string('j', 48),
             Environment = "test",
             AuthMode = "oauth",
+            A2aIdentity = "both", // these tests forward plain X-User-* headers; the product default is token
             AuthServerIssuer = "http://auth-server:8090",
             AuthAgentAudience = "ecommerce-agents",
             AuthOrchAudience = "ecommerce-orchestrator",

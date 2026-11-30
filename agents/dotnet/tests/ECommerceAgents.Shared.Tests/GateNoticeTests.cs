@@ -187,6 +187,13 @@ public sealed class GateNoticeTests : IAsyncLifetime
             new { userId, status });
     }
 
+    // The sentence names the order the way the customer reads it (migration 0021), not its UUID.
+    private async Task<string> NumberOfAsync(Guid orderId)
+    {
+        await using var conn = await _pool.OpenAsync();
+        return await conn.ExecuteScalarAsync<string>("SELECT order_number FROM orders WHERE id = @orderId", new { orderId }) ?? "";
+    }
+
     private async Task<long> RequestRowsAsync()
     {
         await using var conn = await _pool.OpenAsync();
@@ -229,7 +236,7 @@ public sealed class GateNoticeTests : IAsyncLifetime
         await using var conn = await _pool.OpenAsync();
         var requestId = await conn.ExecuteScalarAsync<Guid>("SELECT id FROM tool_approval_requests");
         text.Should().Be(
-            $"I have asked a team member to approve cancelling order {orderId} (ref: {requestId.ToString()[..8]}). " +
+            $"I have asked a team member to approve cancelling order {await NumberOfAsync(orderId)} (ref: {requestId.ToString()[..8]}). " +
             "Nothing has changed yet; you will be notified once it has been reviewed.");
         tools.Ran.Should().Be(0);
     }
@@ -462,7 +469,7 @@ public sealed class GateNoticeTests : IAsyncLifetime
         {
             using var http = new HttpClient(new HeaderHandler(
                 app.GetTestServer().CreateHandler(),
-                ScriptedSpecialist.CallerHeaders("alice@example.com", "customer")))
+                ScriptedSpecialist.CallerTokenHeaders("inventory-fulfillment", "alice@example.com", "customer")))
             { BaseAddress = new Uri("http://localhost") };
             var client = A2ASupport.Sdk(http);
 

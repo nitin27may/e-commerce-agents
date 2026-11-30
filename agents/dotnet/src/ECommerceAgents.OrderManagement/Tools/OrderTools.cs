@@ -101,7 +101,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
 
     [Description("Get full order details including line items, status history, and tracking info.")]
     public async Task<object> GetOrderDetails(
-        [Description("The order's order_id (the UUID from get_user_orders), not its EC- order number")] string orderId
+        [Description("The order_id (UUID) of the order, never its EC- order number")] string orderId
     )
     {
         var email = RequestContext.CurrentUserEmail;
@@ -188,7 +188,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
 
     [Description("Get latest tracking status and location for an order.")]
     public async Task<object> GetOrderTracking(
-        [Description("The order's order_id (the UUID from get_user_orders), not its EC- order number")] string orderId
+        [Description("The order_id (UUID) of the order, never its EC- order number")] string orderId
     )
     {
         var email = RequestContext.CurrentUserEmail;
@@ -276,7 +276,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
     [Description("Cancel an order. Only orders in 'placed' or 'confirmed' status can be cancelled.")]
     [ECommerceAgents.Shared.Guardrails.RequiresRole("customer", "seller")]
     public async Task<CancelOrderResult> CancelOrder(
-        [Description("The order_id (UUID) of the order to cancel, not its EC- order number")] string orderId,
+        [Description("The order_id (UUID) of the order to cancel, never its EC- order number")] string orderId,
         [Description("Reason for cancellation")] string reason
     )
     {
@@ -370,7 +370,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
     [Description("Modify the shipping address of an order. Only orders that haven't shipped yet can be modified.")]
     [ECommerceAgents.Shared.Guardrails.RequiresRole("customer", "seller")]
     public async Task<ModifyOrderResult> ModifyOrder(
-        [Description("The order_id (UUID) of the order to modify, not its EC- order number")] string orderId,
+        [Description("The order_id (UUID) of the order to modify, never its EC- order number")] string orderId,
         [Description("New shipping address: street, city, state, zip, country")]
             ShippingAddressInput newAddress
     )

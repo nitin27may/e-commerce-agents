@@ -73,6 +73,7 @@ public sealed class GroupChatMode(AgentSettings settings, PromptLoader prompts) 
     public async Task<ModeRunResult> RunAsync(string message, RunContext ctx, CancellationToken ct = default)
     {
         var transcript = new List<(string Speaker, string Text)>();
+        var earlier = FormatEarlier(ctx.History, message);
         var spoke = new List<string>();
 
         foreach (var (name, instructions) in _panel)
@@ -82,7 +83,7 @@ public sealed class GroupChatMode(AgentSettings settings, PromptLoader prompts) 
             var take = await SpeakAsync(
                 $"panel-{name}",
                 instructions,
-                $"Question: {message}\n\n{FormatTranscript(transcript)}",
+                WithEarlier(earlier, $"Question: {message}\n\n{FormatTranscript(transcript)}"),
                 ct);
 
             transcript.Add((name, take));
@@ -121,6 +122,29 @@ public sealed class GroupChatMode(AgentSettings settings, PromptLoader prompts) 
         RequestContext.RecordUsage(name, SpecialistUsage.From(reply.Usage, _settings.LlmModel));
         return reply.Text.Trim();
     }
+
+    // How much of the conversation a panelist sees: enough for "is it worth it?" to know what "it" is, bounded so a long
+    // conversation does not grow every panelist's prompt without limit.
+    private const int EarlierTurns = 6;
+    private const int EarlierChars = 500;
+
+    /// <summary>
+    /// The last <see cref="EarlierTurns"/> user and assistant turns before this message, each cut to
+    /// <see cref="EarlierChars"/> characters, as "role: content" lines. Empty when there are none.
+    /// </summary>
+    public static string FormatEarlier(IReadOnlyList<HistoryEntry>? history, string message)
+    {
+        var turns = ConversationHistory.Earlier(history, message);
+        return string.Join(
+            "\n",
+            turns
+                .Skip(Math.Max(0, turns.Count - EarlierTurns))
+                .Select(t => $"{t.Role}: {(t.Content.Length > EarlierChars ? t.Content[..EarlierChars] : t.Content)}"));
+    }
+
+    /// <summary>A panelist's prompt, led by the earlier turns when there are any. The moderator reads the panel, not this.</summary>
+    public static string WithEarlier(string earlier, string prompt) =>
+        earlier.Length == 0 ? prompt : $"Earlier in this conversation:\n{earlier}\n\n{prompt}";
 
     private static string FormatTranscript(List<(string Speaker, string Text)> transcript) =>
         transcript.Count == 0

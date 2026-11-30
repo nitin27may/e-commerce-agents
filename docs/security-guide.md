@@ -117,7 +117,7 @@ This layer is the broadest defense. Its weakness is that it is only as reliable 
 
 **Default behavior**: observe-only (`GUARDRAILS_BLOCK_ON_INJECTION=false`). A detection increments a counter, sets `context.metadata["guardrail_injection_detected"]` and the request-scoped `injection_detected` guardrail flag, and logs at INFO; the message still reaches the model.
 
-**Blocking**: set `GUARDRAILS_BLOCK_ON_INJECTION=true` (no custom middleware needed; independent of `GUARDRAILS_FAIL_OPEN`, and still subject to the `GUARDRAILS_ENABLED` master switch). The middleware then short-circuits the chat call without calling `call_next()`, so the flagged text never reaches the model. It logs `guardrails.injection_blocked` at WARNING and also sets the `injection_blocked` flag (the flag the red-team evals can assert on). The scan covers every message in that chat call, not only the latest user message. .NET does the same in `SpecialistPipeline` (`GuardrailsBlockOnInjection`).
+**Blocking**: set `GUARDRAILS_BLOCK_ON_INJECTION=true` (no custom middleware needed; independent of `GUARDRAILS_FAIL_OPEN`, and still subject to the `GUARDRAILS_ENABLED` master switch). The middleware then short-circuits the chat call without calling `call_next()`, so the flagged text never reaches the model. It logs `guardrails.injection_blocked` at WARNING and also sets the `injection_blocked` flag (the flag the red-team evals can assert on). Every message in the chat call is scanned and a hit anywhere is recorded, but only the customer's newest message is refused: a flagged turn earlier in the conversation, or an attack quoted inside a tool result (a review, a product description), never refuses a later, clean question. .NET does the same in `SpecialistPipeline` (`GuardrailsBlockOnInjection`).
 
 **What the user sees**: the specialist answers with a fixed refusal instead of a model reply: "I can't process that request - it looks like it contains an attempt to override my instructions. If you have a genuine question, please rephrase it without the embedded commands." Non-streaming calls carry `finish_reason="content_filter"`; streaming calls yield the same text as a single chunk. Turn it on only after measuring the false-positive rate (see below).
 
@@ -153,6 +153,8 @@ if denied:
 ```
 
 `admin` is always allowed (superuser) regardless of the `roles` argument. Identity is read from the `current_user_role` ContextVar, which is set by `AgentAuthMiddleware` and never passed as a function argument.
+
+Role checks are always on. `GUARDRAILS_ENABLED` switches the guardrail layers (injection detection, output sanitization), not authorization: turning it off to debug a false positive does not let a customer call a seller tool. The same holds on .NET (`RoleGuard`, `ParkPrechecks`).
 
 All four tools in `shared/tools/seller_tools.py` (`get_seller_products`, `update_product_price`, `get_seller_analytics`, `get_payout_summary`) carry `@requires_role("seller", "admin")`. See the [audit matrix](agent-audit-matrix.md) for the remaining open items.
 

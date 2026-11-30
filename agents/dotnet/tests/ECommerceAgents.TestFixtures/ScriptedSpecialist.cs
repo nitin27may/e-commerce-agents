@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using ECommerceAgents.Shared.A2A;
 using ECommerceAgents.Shared.Agents;
+using ECommerceAgents.Shared.Auth;
 using ECommerceAgents.Shared.Configuration;
 using ECommerceAgents.Shared.Context;
 using ECommerceAgents.Shared.Guardrails;
@@ -70,7 +71,11 @@ public sealed class ScriptedSpecialist : IAsyncDisposable
         lock (EnvGate)
         {
             var saved = new Dictionary<string, string?>();
-            foreach (var (key, value) in env ?? new Dictionary<string, string>())
+            // The product default is A2A_IDENTITY=token. These scripted specialists are driven the way a caller with plain
+            // X-User-* headers would (protocol conformance, task limits); tests about the identity modes pass their own.
+            var effective = new Dictionary<string, string>(env ?? new Dictionary<string, string>());
+            effective.TryAdd("A2A_IDENTITY", "both");
+            foreach (var (key, value) in effective)
             {
                 saved[key] = Environment.GetEnvironmentVariable(key);
                 Environment.SetEnvironmentVariable(key, value);
@@ -128,5 +133,15 @@ public sealed class ScriptedSpecialist : IAsyncDisposable
         new("X-Agent-Secret", Secret),
         new("X-User-Email", email),
         new("X-User-Role", role),
+    ];
+
+    /// <summary>
+    /// What the orchestrator sends under the default A2A_IDENTITY=token: the secret and a user-context token signed for
+    /// <paramref name="agentName"/> (the key falls back to the shared secret when no A2A_IDENTITY_KEY is set).
+    /// </summary>
+    public static IEnumerable<KeyValuePair<string, string>> CallerTokenHeaders(string agentName, string email = User, string role = "customer") =>
+    [
+        new("X-Agent-Secret", Secret),
+        new(UserContextToken.HeaderName, UserContextToken.Mint(email, role, "", agentName, UserContextToken.DeriveKey(Secret))),
     ];
 }

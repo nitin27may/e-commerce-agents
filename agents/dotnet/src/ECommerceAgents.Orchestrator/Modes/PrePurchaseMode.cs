@@ -1,9 +1,9 @@
 using Dapper;
+using ECommerceAgents.Shared.Context;
 using ECommerceAgents.Shared.Data;
 using ECommerceAgents.Shared.Orchestration;
 using ECommerceAgents.Shared.Workflows;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 
 namespace ECommerceAgents.Orchestrator.Modes;
 
@@ -20,7 +20,7 @@ namespace ECommerceAgents.Orchestrator.Modes;
 /// neither finds a product the mode says so rather than running the graph
 /// against a guess, which would produce four confidently empty nodes.
 /// </remarks>
-public sealed partial class PrePurchaseMode(DatabasePool pool) : IOrchestrationMode
+public sealed class PrePurchaseMode(DatabasePool pool) : IOrchestrationMode
 {
     private readonly DatabasePool _pool = pool;
 
@@ -53,12 +53,9 @@ public sealed partial class PrePurchaseMode(DatabasePool pool) : IOrchestrationM
             merge_and_ship --> synthesis[Synthesis]
         """;
 
-    [GeneratedRegex(@"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")]
-    private static partial Regex UuidPattern();
-
     public async Task<ModeRunResult> RunAsync(string message, RunContext ctx, CancellationToken ct = default)
     {
-        var productId = await ResolveProductIdAsync(message, ct);
+        var productId = await ResolveProductIdAsync(message, ctx.History);
         if (productId is null)
         {
             return new ModeRunResult(
@@ -80,14 +77,16 @@ public sealed partial class PrePurchaseMode(DatabasePool pool) : IOrchestrationM
         );
     }
 
-    private async Task<string?> ResolveProductIdAsync(string message, CancellationToken ct)
-    {
-        var literal = UuidPattern().Match(message);
-        if (literal.Success)
-        {
-            return literal.Value;
-        }
+    /// <remarks>
+    /// Precedence is <see cref="WorkflowRefs.ResolveProductIdAsync"/>'s: an id in the message, a product the message
+    /// names, a product id from the earlier turns, then the first catalog hit. Python takes the top hit of one ranked
+    /// search; there is no ranked search here, so the candidates are the first hit of each word of the message.
+    /// </remarks>
+    private Task<string?> ResolveProductIdAsync(string message, IReadOnlyList<HistoryEntry> history) =>
+        WorkflowRefs.ResolveProductIdAsync(message, history, SearchAsync);
 
+    private async Task<IReadOnlyList<ProductHit>> SearchAsync(string message)
+    {
         await using var conn = await _pool.OpenAsync();
 
         // Same word-splitting the catalog search uses, so "Sony headphones"
@@ -100,20 +99,23 @@ public sealed partial class PrePurchaseMode(DatabasePool pool) : IOrchestrationM
             .Take(6)
             .ToList();
 
+        var hits = new List<ProductHit>();
         foreach (var word in words)
         {
-            var hit = await conn.ExecuteScalarAsync<Guid?>(
-                "SELECT id FROM products WHERE is_active = TRUE AND name ILIKE @pattern LIMIT 1",
+            var hit = await conn.QueryFirstOrDefaultAsync<ProductRow>(
+                "SELECT id, name FROM products WHERE is_active = TRUE AND name ILIKE @pattern LIMIT 1",
                 new { pattern = $"%{word}%" }
             );
-            if (hit is not null)
+            if (hit is not null && hits.All(h => h.Id != hit.Id.ToString()))
             {
-                return hit.Value.ToString();
+                hits.Add(new ProductHit(hit.Id.ToString(), hit.Name));
             }
         }
 
-        return null;
+        return hits;
     }
+
+    private sealed record ProductRow(Guid Id, string Name);
 
     /// <summary>
     /// The workflow yields structured state; chat needs prose. Kept in the

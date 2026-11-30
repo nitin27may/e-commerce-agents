@@ -87,9 +87,7 @@ async def get_user_orders(
     description="Get full order details including line items, status history, and tracking info.",
 )
 async def get_order_details(
-    order_id: Annotated[
-        str, Field(description="The order's order_id (the UUID from get_user_orders), not its EC- order number")
-    ],
+    order_id: Annotated[str, Field(description="The order_id (UUID) of the order, never its EC- order number")],
 ) -> dict:
     email = current_user_email.get()
     if not email:
@@ -171,9 +169,7 @@ async def get_order_details(
 
 @tool(name="get_order_tracking", description="Get latest tracking status and location for an order.")
 async def get_order_tracking(
-    order_id: Annotated[
-        str, Field(description="The order's order_id (the UUID from get_user_orders), not its EC- order number")
-    ],
+    order_id: Annotated[str, Field(description="The order_id (UUID) of the order, never its EC- order number")],
 ) -> dict:
     email = current_user_email.get()
     if not email:
@@ -273,7 +269,9 @@ async def _precheck_modify_order(email: str, tool_input: dict) -> str | None:
 )
 @requires_role("customer", "seller", "admin")
 async def cancel_order(
-    order_id: Annotated[str, Field(description="The order_id (UUID) of the order to cancel, not its EC- order number")],
+    order_id: Annotated[
+        str, Field(description="The order_id (UUID) of the order to cancel, never its EC- order number")
+    ],
     reason: Annotated[str, Field(description="Reason for cancellation")],
 ) -> dict:
     email = current_user_email.get()
@@ -349,7 +347,9 @@ async def cancel_order(
 )
 @requires_role("customer", "seller", "admin")
 async def modify_order(
-    order_id: Annotated[str, Field(description="The order_id (UUID) of the order to modify, not its EC- order number")],
+    order_id: Annotated[
+        str, Field(description="The order_id (UUID) of the order to modify, never its EC- order number")
+    ],
     new_address: Annotated[
         dict, Field(description="New shipping address with keys: street, city, state, zip, country")
     ],
