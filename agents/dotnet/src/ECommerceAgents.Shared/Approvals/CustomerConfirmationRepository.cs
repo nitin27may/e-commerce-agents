@@ -76,7 +76,9 @@ public sealed class CustomerConfirmationRepository
         var session = sessionId ?? "";
         var latest = await LatestUserMessageAsync(userEmail, sessionId, userMessage);
         var latestNorm = CustomerConfirmation.NormalizeText(latest);
-        var prompt = CustomerConfirmation.Prompt(toolName, toolInput);
+        // The question names the order by its number (EC-...), not the UUID in the arguments; the key above still uses the exact
+        // arguments, so what the customer confirms is unchanged.
+        var prompt = CustomerConfirmation.Prompt(toolName, await OrderRefs.DisplayInputAsync(_pool, userEmail, toolInput, _logger));
 
         await using var conn = await _pool.OpenAsync();
         await using var tx = await conn.BeginTransactionAsync();

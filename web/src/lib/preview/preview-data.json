@@ -8,7 +8,7 @@
       ],
       "id": "coupons",
       "mode": "tool",
-      "preview": "Here are all currently available coupons and promotions that can be applied to an Electronics purchase over $100 for your silver loyalty tier. The best coupon for Electronics is TECHSAVE, which gives you 15% off on purchases over $100 (up to $75 off). You also qualify for a 5% silver loyalty discount, and there’s a Tech Bundle Deal if you buy select electronics together.\n\n```pricing\n{\n  \"coupons\": [\n    {\"code\": \"TECHSAVE\", \"description\": \"15% off Electronics\", \"discount_type\": \"percentage\", \"discount_value\": 15.0, \"min_spend\": 100.0, \"max_discount\": 75.0, \"valid_until\": \"2027-11-28T03:46:22.708857+00:00\", \"applicable_categories\": [\"Electronics\"]},\n    {\"code\": \"WELCOME10\", \"description\": \"10% off your first order\", \"discount_type\": \"percentage\", \"discount_value\": 10.0, \"min_spend\": null, \"max_discount\": 50.0, \"valid_until\": \"2027-11-28T03:46:22.708857+00:00\", \"applicable_categories\": null},\n    {\"code\": \"BUNDLE5\", \"description\": \"$5 off any order\", \"discount_type\": \"fixed\", \"discount_value\": 5.0, \"min_spend\": null, \"max_discount\": null, \"valid_until\": \"2027-11-28T03:46:22.708857+00:00\", \"applicable_categories\": null}\n  ],\n  \"promotions\": [\n    {\"name\": \"Tech Bundle Deal\", \"type\": \"bundle\", \"rules\": {\"products\": [\"Sony WH-1000XM5\", \"Samsung T7 Shield SSD 2TB\"], \"discount_pct\": 10}, \"start_date\": \"2026-11-23T03:46:22.765507+00:00\", \"end_date\": \"2026-12-28T03:46:22.765507+00:00\"}\n  ]\n}\n```\n\nLet me know which Electronics products you’re considering, and I can help optimize your cart for maximum savings!",
+      "preview": "Here are the best coupons you can use for an Electronics purchase over $100. The top option is TECHSAVE, which gives you 15% off Electronics with a $100 minimum spend. As a Silver loyalty member, you also get an extra 5% off automatically on all purchases, but there are no Silver-exclusive coupons currently active.\n\n```pricing\n{\n  \"coupons\": [\n    {\"code\": \"TECHSAVE\", \"description\": \"15% off Electronics\", \"discount_type\": \"percentage\", \"discount_value\": 15.0, \"min_spend\": 100.0, \"max_discount\": 75.0, \"valid_until\": \"2027-11-30T20:37:08.666892+00:00\", \"applicable_categories\": [\"Electronics\"]},\n    {\"code\": \"WELCOME10\", \"description\": \"10% off your first order\", \"discount_type\": \"percentage\", \"discount_value\": 10.0, \"min_spend\": null, \"max_discount\": 50.0, \"valid_until\": \"2027-11-30T20:37:08.666892+00:00\", \"applicable_categories\": null},\n    {\"code\": \"BUNDLE5\", \"description\": \"$5 off any order\", \"discount_type\": \"fixed\", \"discount_value\": 5.0, \"min_spend\": null, \"max_discount\": null, \"valid_until\": \"2027-11-30T20:37:08.666892+00:00\", \"applicable_categories\": null}\n  ]\n}\n```\n\nLet me know your cart total and I can check which coupon gives you the highest savings, including your Silver loyalty discount!",
       "prompt": "Which coupons can I use on an Electronics purchase over $100?",
       "source": "recorded",
       "steps": [
@@ -27,7 +27,7 @@
           "tool_name": "get_active_deals"
         }
       ],
-      "text": "Hi Tour Visitor! Here are the coupons and promotions you can use on an Electronics purchase over $100:\n\n```pricing\n{\n  \"coupons\": [\n    {\"code\": \"TECHSAVE\", \"description\": \"15% off Electronics\", \"discount_type\": \"percentage\", \"discount_value\": 15.0, \"min_spend\": 100.0, \"max_discount\": 75.0, \"valid_until\": \"2027-11-28T03:46:22.708857+00:00\", \"applicable_categories\": [\"Electronics\"]},\n    {\"code\": \"WELCOME10\", \"description\": \"10% off your first order\", \"discount_type\": \"percentage\", \"discount_value\": 10.0, \"min_spend\": null, \"max_discount\": 50.0, \"valid_until\": \"2027-11-28T03:46:22.708857+00:00\", \"applicable_categories\": null},\n    {\"code\": \"BUNDLE5\", \"description\": \"$5 off any order\", \"discount_type\": \"fixed\", \"discount_value\": 5.0, \"min_spend\": null, \"max_discount\": null, \"valid_until\": \"2027-11-28T03:46:22.708857+00:00\", \"applicable_categories\": null}\n  ],\n  \"promotions\": [\n    {\"name\": \"Tech Bundle Deal\", \"type\": \"bundle\", \"rules\": {\"products\": [\"Sony WH-1000XM5\", \"Samsung T7 Shield SSD 2TB\"], \"discount_pct\": 10}, \"start_date\": \"2026-11-23T03:46:22.765507+00:00\", \"end_date\": \"2026-12-28T03:46:22.765507+00:00\"}\n  ]\n}\n```\n\n- The best coupon for Electronics is TECHSAVE: 15% off purchases over $100 (up to $75 off).\n- You also get a 5% silver loyalty discount.\n- There’s a Tech Bundle Deal if you buy select electronics together.\n\nLet me know which products you’re interested in, and I can help you get the best deal!"
+      "text": "Here are the best coupons you can use for an Electronics purchase over $100. As a Silver loyalty member, you also get an extra 5% off automatically on all purchases.\n\n```pricing\n{\n  \"coupons\": [\n    {\"code\": \"TECHSAVE\", \"description\": \"15% off Electronics\", \"discount_type\": \"percentage\", \"discount_value\": 15.0, \"min_spend\": 100.0, \"max_discount\": 75.0, \"valid_until\": \"2027-11-30T20:37:08.666892+00:00\", \"applicable_categories\": [\"Electronics\"]},\n    {\"code\": \"WELCOME10\", \"description\": \"10% off your first order\", \"discount_type\": \"percentage\", \"discount_value\": 10.0, \"min_spend\": null, \"max_discount\": 50.0, \"valid_until\": \"2027-11-30T20:37:08.666892+00:00\", \"applicable_categories\": null},\n    {\"code\": \"BUNDLE5\", \"description\": \"$5 off any order\", \"discount_type\": \"fixed\", \"discount_value\": 5.0, \"min_spend\": null, \"max_discount\": null, \"valid_until\": \"2027-11-30T20:37:08.666892+00:00\", \"applicable_categories\": null}\n  ]\n}\n```\n\nWould you like help applying a coupon or checking which one gives you the best deal for your cart?"
     },
     "follow-up-compare": {
       "agents_involved": [
@@ -36,7 +36,7 @@
       ],
       "id": "follow-up-compare",
       "mode": "tool",
-      "preview": "The Sony WH-1000XM5 has an overall positive review sentiment with an average rating of 3.93 from 15 reviews. Most ratings are 4 or 5 stars, with a few lower ratings. Here’s a breakdown of the sentiment and ratings:\n\n```sentiment\n{\n  \"product_id\": \"dc9e2baa-8182-58f8-9df1-97d049426ba1\",\n  \"product_name\": \"Sony WH-1000XM5\",\n  \"overall_sentiment\": \"positive\",\n  \"average_rating\": 3.93,\n  \"total_reviews\": 15,\n  \"rating_distribution\": {\"5\": 5, \"4\": 7, \"3\": 1, \"2\": 1, \"1\": 1},\n  \"pros\": [\"Great\", \"Perfect\", \"Excellent\", \"Fast\", \"Quality\"],\n  \"cons\": [\"Disappointed\"]\n}\n```\n\nWould you like a topic breakdown (e.g., quality, comfort, battery), trend over time, or to check for suspicious reviews?",
+      "preview": "The Sony WH-1000XM5 headphones have an overall positive review sentiment, with an average rating of 3.93 from 15 reviews. Most ratings are 4 or 5 stars, but there are a few lower ratings as well. Here’s a breakdown of the sentiment and ratings:\n\n```sentiment\n{\n  \"product_id\": \"dc9e2baa-8182-58f8-9df1-97d049426ba1\",\n  \"product_name\": \"Sony WH-1000XM5\",\n  \"overall_sentiment\": \"positive\",\n  \"average_rating\": 3.93,\n  \"total_reviews\": 15,\n  \"rating_distribution\": {\"5\": 5, \"4\": 7, \"3\": 1, \"2\": 1, \"1\": 1},\n  \"pros\": [\"Great\", \"Perfect\", \"Excellent\", \"Fast\", \"Quality\"],\n  \"cons\": [\"Disappointed\"]\n}\n```\n\nWould you like to see a topic breakdown (e.g., quality, comfort, battery life), recent review trends, or check for suspicious reviews?",
       "prompt": "Which of those has the best reviews?",
       "source": "recorded",
       "steps": [
@@ -57,7 +57,7 @@
           "tool_name": "analyze_sentiment"
         }
       ],
-      "text": "Here’s a summary of the reviews for the Sony WH-1000XM5 noise-cancelling headphones:\n\n```sentiment\n{\n  \"product_id\": \"dc9e2baa-8182-58f8-9df1-97d049426ba1\",\n  \"product_name\": \"Sony WH-1000XM5\",\n  \"overall_sentiment\": \"positive\",\n  \"average_rating\": 3.93,\n  \"total_reviews\": 15,\n  \"rating_distribution\": {\"5\": 5, \"4\": 7, \"3\": 1, \"2\": 1, \"1\": 1},\n  \"pros\": [\"Great\", \"Perfect\", \"Excellent\", \"Fast\", \"Quality\"],\n  \"cons\": [\"Disappointed\"]\n}\n```\n\nMost customers rate them 4 or 5 stars, highlighting great quality and performance. Would you like to see more detailed review topics, trends, or compare reviews with another model?"
+      "text": "The Sony WH-1000XM5 headphones have an overall positive review sentiment, with most users rating them 4 or 5 stars. Here’s a summary of the reviews:\n\n```sentiment\n{\n  \"product_id\": \"dc9e2baa-8182-58f8-9df1-97d049426ba1\",\n  \"product_name\": \"Sony WH-1000XM5\",\n  \"overall_sentiment\": \"positive\",\n  \"average_rating\": 3.93,\n  \"total_reviews\": 15,\n  \"rating_distribution\": {\"5\": 5, \"4\": 7, \"3\": 1, \"2\": 1, \"1\": 1},\n  \"pros\": [\"Great\", \"Perfect\", \"Excellent\", \"Fast\", \"Quality\"],\n  \"cons\": [\"Disappointed\"]\n}\n```\n\nWould you like more details on specific aspects like comfort or battery life, or want to see more headphone options?"
     },
     "group-chat": {
       "agents_involved": [
@@ -74,7 +74,7 @@
       ],
       "prompt": "Is the Sony WH-1000XM5 worth its price?",
       "source": "recorded",
-      "text": "Round-table on: Is the Sony WH-1000XM5 worth its price?\n\n**Value:** From a value perspective, the WH-1000XM5 commands a premium price largely due to its industry-leading noise cancellation and sound quality. While there are less expensive options with decent performance, the XM5’s features and build quality can justify the cost for users prioritizing top-tier audio and comfort in daily or travel use.\n\n**Quality:** From a build-quality standpoint, reviews consistently highlight the XM5’s sturdy yet lightweight construction, with premium materials that feel durable and comfortable for long hours. User feedback also points to reliable hinges and soft ear cushions, reinforcing the perception that your investment goes toward a well-crafted product likely to stand up to frequent use."
+      "text": "Round-table on: Is the Sony WH-1000XM5 worth its price?\n\n**Value:** From a value perspective, the Sony WH-1000XM5 commands a premium price primarily due to its segment-leading noise cancellation and sound quality, but also because of its build quality and feature set. When compared to other flagship headphones, it delivers a compelling balance of performance and comfort, making its price justifiable for buyers seeking top-tier audio and travel features, though budget-conscious shoppers may find more affordable alternatives offering decent value.\n\n**Quality:** Considering build quality and user reviews, the WH-1000XM5 generally receives high marks for its refined materials, lightweight comfort, and durability compared to prior Sony models. Customer feedback consistently praises its reliability and long-term performance, reinforcing the idea that its premium cost is matched by a premium user experience in everyday use."
     },
     "handoff-order": {
       "agents_involved": [
@@ -117,7 +117,7 @@
           "tool_name": "get_order_tracking"
         }
       ],
-      "text": "Your Patagonia Better Sweater order has shipped and is currently at the \"Local Hub\" as of November 23, 2026. The carrier is Standard Shipping, and your tracking number is TRK492655486. The estimated delivery date isn't specified, but since it's already shipped and at the local hub, it should arrive soon.\n\nYou can use the tracking number with the carrier for the most up-to-date delivery estimate.\n\n```order\n{\"id\":\"b17cd72d-3b8b-57d3-882a-03b2b3b91747\",\"status\":\"shipped\",\"total\":139.0,\"date\":\"2026-11-22\",\"items\":[{\"name\":\"Patagonia Better Sweater\",\"quantity\":1,\"unit_price\":139.0,\"category\":\"Clothing\",\"brand\":\"Patagonia\"}],\"tracking\":\"TRK492655486\",\"carrier\":\"Standard Shipping\",\"shipping_address\":\"742 Evergreen Terrace, Springfield, OR 97477, US\"}\n```\n\nWould you like a direct tracking link or need help with anything else regarding this order?"
+      "text": "Your Patagonia Better Sweater order (EC-HWQDVBQK) has shipped and is currently at the \"Local Hub.\" The carrier is Standard Shipping, and the tracking number is TRK492655486. The latest update was on November 25, 2026.\n\nEstimated arrival depends on your location and the carrier's schedule, but since it has shipped and is at the local hub, it should arrive soon. You can track it directly with the carrier using your tracking number for the most up-to-date delivery estimate.\n\nHere are your order details:\n\n```order\n{\"id\":\"b17cd72d-3b8b-57d3-882a-03b2b3b91747\",\"status\":\"shipped\",\"total\":139.0,\"date\":\"2026-11-24\",\"items\":[{\"name\":\"Patagonia Better Sweater\",\"quantity\":1,\"unit_price\":139.0,\"category\":\"Clothing\",\"brand\":\"Patagonia\"}],\"tracking\":\"TRK492655486\",\"carrier\":\"Standard Shipping\",\"shipping_address\":\"742 Evergreen Terrace, Springfield, OR 97477, US\"}\n```\n\nWould you like a direct tracking link or need help with anything else regarding this order?"
     },
     "order-status": {
       "agents_involved": [
@@ -126,7 +126,7 @@
       ],
       "id": "order-status",
       "mode": "tool",
-      "preview": "Your Patagonia Better Sweater order is currently in \"shipped\" status. It was shipped via Standard Shipping, and the last update shows it left the Local Hub. Here are the details and tracking info:\n\n```order\n{\"id\":\"b17cd72d-3b8b-57d3-882a-03b2b3b91747\",\"status\":\"shipped\",\"total\":139.0,\"date\":\"2026-11-22\",\"items\":[{\"name\":\"Patagonia Better Sweater\",\"quantity\":1,\"unit_price\":139.0,\"category\":\"Clothing\",\"brand\":\"Patagonia\"}],\"tracking\":\"TRK492655486\",\"carrier\":\"Standard Shipping\",\"shipping_address\":\"742 Evergreen Terrace, Springfield, OR 97477, US\"}\n```\n\nYou can use the tracking number TRK492655486 with Standard Shipping to follow your package's progress. If you need more detailed tracking updates or have any other questions, let me know!",
+      "preview": "Your Patagonia Better Sweater order (EC-HWQDVBQK) is currently in \"shipped\" status. It was last updated as shipped from the Local Hub on November 25, 2026, and is on its way to you via Standard Shipping. Here are the full details:\n\n```order\n{\"id\":\"b17cd72d-3b8b-57d3-882a-03b2b3b91747\",\"status\":\"shipped\",\"total\":139.0,\"date\":\"2026-11-24\",\"items\":[{\"name\":\"Patagonia Better Sweater\",\"quantity\":1,\"unit_price\":139.0,\"category\":\"Clothing\",\"brand\":\"Patagonia\"}],\"tracking\":\"TRK492655486\",\"carrier\":\"Standard Shipping\",\"shipping_address\":\"742 Evergreen Terrace, Springfield, OR 97477, US\"}\n```\n\nYou can track your package using the tracking number TRK492655486 with the carrier Standard Shipping. If you need more detailed tracking updates or have any other questions, let me know!",
       "prompt": "What is the status of my Patagonia Better Sweater order?",
       "source": "recorded",
       "steps": [
@@ -137,6 +137,12 @@
             "agent_name": "order-management"
           },
           "tool_name": "call_specialist_agent"
+        },
+        {
+          "agent": "order-management",
+          "status": "success",
+          "tool_input": {},
+          "tool_name": "get_user_orders"
         },
         {
           "agent": "order-management",
@@ -163,7 +169,7 @@
           "tool_name": "get_order_tracking"
         }
       ],
-      "text": "Hi Tour Visitor! Your Patagonia Better Sweater order has shipped and is on its way to you. Here are the details:\n\n```order\n{\"id\":\"b17cd72d-3b8b-57d3-882a-03b2b3b91747\",\"status\":\"shipped\",\"total\":139.0,\"date\":\"2026-11-22\",\"items\":[{\"name\":\"Patagonia Better Sweater\",\"quantity\":1,\"unit_price\":139.0,\"category\":\"Clothing\",\"brand\":\"Patagonia\"}],\"tracking\":\"TRK492655486\",\"carrier\":\"Standard Shipping\",\"shipping_address\":\"742 Evergreen Terrace, Springfield, OR 97477, US\"}\n```\n\nYou can track your package using the tracking number TRK492655486 with Standard Shipping. If you need more updates or have any other questions, just let me know!"
+      "text": "Hi Tour Visitor! Your Patagonia Better Sweater order is on its way. Here are the full details:\n\n```order\n{\"id\":\"b17cd72d-3b8b-57d3-882a-03b2b3b91747\",\"status\":\"shipped\",\"total\":139.0,\"date\":\"2026-11-24\",\"items\":[{\"name\":\"Patagonia Better Sweater\",\"quantity\":1,\"unit_price\":139.0,\"category\":\"Clothing\",\"brand\":\"Patagonia\"}],\"tracking\":\"TRK492655486\",\"carrier\":\"Standard Shipping\",\"shipping_address\":\"742 Evergreen Terrace, Springfield, OR 97477, US\"}\n```\n\nYour order has shipped via Standard Shipping. You can track it using tracking number TRK492655486. If you need more updates or have questions about your delivery, just let me know!"
     },
     "pre-purchase": {
       "agents_involved": [
@@ -208,7 +214,7 @@
       ],
       "id": "search-headphones",
       "mode": "tool",
-      "preview": "Here's a top pick for noise-cancelling headphones under $350. The Sony WH-1000XM5 stands out for its premium features, including excellent noise cancellation, long battery life, and multipoint connectivity. It's currently on sale, making it a great deal.\n\nLet me know if you'd like to see more options or compare with other models!\n\n```product\n{\"name\": \"Sony WH-1000XM5\", \"id\": \"dc9e2baa-8182-58f8-9df1-97d049426ba1\", \"price\": 299.99, \"original_price\": 349.99, \"rating\": 3.93, \"review_count\": 15, \"category\": \"Electronics\", \"brand\": \"Sony\", \"description\": \"Premium wireless noise-cancelling headphones with 30-hour battery life, multipoint connection, and speak-to-chat.\", \"image_url\": \"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop\"}\n```\n\nWould you like more details or to compare this with other headphones?",
+      "preview": "Here's a top pick for noise-cancelling headphones under $350. The Sony WH-1000XM5 is a premium model known for its excellent noise cancellation, long battery life, and advanced features. It's currently on sale, making it a great deal.\n\nLet me know if you'd like to see more options or compare this with other headphones!\n\n```product\n{\"name\": \"Sony WH-1000XM5\", \"id\": \"dc9e2baa-8182-58f8-9df1-97d049426ba1\", \"price\": 299.99, \"original_price\": 349.99, \"rating\": 3.93, \"review_count\": 15, \"category\": \"Electronics\", \"brand\": \"Sony\", \"description\": \"Premium wireless noise-cancelling headphones with 30-hour battery life, multipoint connection, and speak-to-chat.\", \"image_url\": \"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop\"}\n```\n\nWould you like more details or a comparison with other models?",
       "prompt": "Show me noise-cancelling headphones under $350.",
       "source": "recorded",
       "steps": [
@@ -231,7 +237,7 @@
           "tool_name": "search_products"
         }
       ],
-      "text": "Hi Tour Visitor! Here’s a top pick for noise-cancelling headphones under $350:\n\n```product\n{\"name\": \"Sony WH-1000XM5\", \"id\": \"dc9e2baa-8182-58f8-9df1-97d049426ba1\", \"price\": 299.99, \"original_price\": 349.99, \"rating\": 3.93, \"review_count\": 15, \"category\": \"Electronics\", \"brand\": \"Sony\", \"description\": \"Premium wireless noise-cancelling headphones with 30-hour battery life, multipoint connection, and speak-to-chat.\", \"image_url\": \"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop\"}\n```\n\nWould you like to see more options or compare this with other models?"
+      "text": "Hi Tour Visitor! Here’s a top pick for noise-cancelling headphones under $350:\n\n```product\n{\"name\": \"Sony WH-1000XM5\", \"id\": \"dc9e2baa-8182-58f8-9df1-97d049426ba1\", \"price\": 299.99, \"original_price\": 349.99, \"rating\": 3.93, \"review_count\": 15, \"category\": \"Electronics\", \"brand\": \"Sony\", \"description\": \"Premium wireless noise-cancelling headphones with 30-hour battery life, multipoint connection, and speak-to-chat.\", \"image_url\": \"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop\"}\n```\n\nWould you like to see more options or compare this with other headphones?"
     },
     "stock": {
       "agents_involved": [
@@ -240,7 +246,7 @@
       ],
       "id": "stock",
       "mode": "tool",
-      "preview": "The Sony WH-1000XM5 headphones are currently in stock and available for purchase.\n\n```inventory\n{\"product_id\":\"dc9e2baa-8182-58f8-9df1-97d049426ba1\",\"in_stock\":true,\"total_quantity\":203,\"warehouses\":[{\"warehouse\":\"Central Warehouse\",\"region\":\"central\",\"quantity\":33,\"low_stock\":false},{\"warehouse\":\"East Coast Warehouse\",\"region\":\"east\",\"quantity\":168,\"low_stock\":false},{\"warehouse\":\"West Coast Warehouse\",\"region\":\"west\",\"quantity\":2,\"low_stock\":true}]}\n```\nLet me know if you’d like a shipping estimate or want to proceed with your purchase.",
+      "preview": "The Sony WH-1000XM5 headphones are in stock and available for immediate shipping. Here’s the current warehouse availability and shipping options to the east region:\n\n```inventory\n{\n  \"product_id\": \"dc9e2baa-8182-58f8-9df1-97d049426ba1\",\n  \"product_name\": \"Sony WH-1000XM5\",\n  \"in_stock\": true,\n  \"total_quantity\": 203,\n  \"warehouses\": [\n    {\"warehouse\": \"Central Warehouse\", \"region\": \"central\", \"quantity\": 33, \"low_stock\": false},\n    {\"warehouse\": \"East Coast Warehouse\", \"region\": \"east\", \"quantity\": 168, \"low_stock\": false},\n    {\"warehouse\": \"West Coast Warehouse\", \"region\": \"west\", \"quantity\": 2, \"low_stock\": true}\n  ],\n  \"upcoming_restocks\": [\n    {\"warehouse\": \"West Coast Warehouse\", \"expected_quantity\": 100, \"expected_date\": \"2026-12-07\"}\n  ],\n  \"ships_from\": {\"warehouse\": \"East Coast Warehouse\", \"region\": \"east\", \"quantity_available\": 168},\n  \"shipping_options\": [\n    {\"carrier\": \"Standard Shipping\", \"speed_tier\": \"standard\", \"price\": 5.99, \"delivery_window\": \"5-7 business days\"},\n    {\"carrier\": \"Express Shipping\", \"speed_tier\": \"express\", \"price\": 14.99, \"delivery_window\": \"2-3 business days\"},\n    {\"carrier\": \"Overnight Shipping\", \"speed_tier\": \"overnight\", \"price\": 29.99, \"delivery_window\": \"1-1 business days\"}\n  ]\n}\n```\n\nYou can select your preferred shipping option for fast delivery. Let me know if you’d like to proceed with an order or need shipping to a different region!",
       "prompt": "Is the Sony WH-1000XM5 in stock?",
       "source": "recorded",
       "steps": [
@@ -267,9 +273,26 @@
             "product_id": "dc9e2baa-8182-58f8-9df1-97d049426ba1"
           },
           "tool_name": "check_stock"
+        },
+        {
+          "agent": "inventory-fulfillment",
+          "status": "success",
+          "tool_input": {
+            "product_id": "dc9e2baa-8182-58f8-9df1-97d049426ba1"
+          },
+          "tool_name": "get_warehouse_availability"
+        },
+        {
+          "agent": "inventory-fulfillment",
+          "status": "success",
+          "tool_input": {
+            "destination_region": "east",
+            "product_id": "dc9e2baa-8182-58f8-9df1-97d049426ba1"
+          },
+          "tool_name": "estimate_shipping"
         }
       ],
-      "text": "Hi Tour Visitor! The Sony WH-1000XM5 headphones are currently in stock and available for purchase.\n\n```inventory\n{\"product_id\":\"dc9e2baa-8182-58f8-9df1-97d049426ba1\",\"in_stock\":true,\"total_quantity\":203,\"warehouses\":[{\"warehouse\":\"Central Warehouse\",\"region\":\"central\",\"quantity\":33,\"low_stock\":false},{\"warehouse\":\"East Coast Warehouse\",\"region\":\"east\",\"quantity\":168,\"low_stock\":false},{\"warehouse\":\"West Coast Warehouse\",\"region\":\"west\",\"quantity\":2,\"low_stock\":true}]}\n```\n\nWould you like a shipping estimate or want to add them to your cart?"
+      "text": "Hi Tour Visitor! The Sony WH-1000XM5 headphones are in stock and ready for immediate shipping. Here’s the current warehouse availability and shipping options:\n\n```inventory\n{\n  \"product_id\": \"dc9e2baa-8182-58f8-9df1-97d049426ba1\",\n  \"product_name\": \"Sony WH-1000XM5\",\n  \"in_stock\": true,\n  \"total_quantity\": 203,\n  \"warehouses\": [\n    {\"warehouse\": \"Central Warehouse\", \"region\": \"central\", \"quantity\": 33, \"low_stock\": false},\n    {\"warehouse\": \"East Coast Warehouse\", \"region\": \"east\", \"quantity\": 168, \"low_stock\": false},\n    {\"warehouse\": \"West Coast Warehouse\", \"region\": \"west\", \"quantity\": 2, \"low_stock\": true}\n  ],\n  \"upcoming_restocks\": [\n    {\"warehouse\": \"West Coast Warehouse\", \"expected_quantity\": 100, \"expected_date\": \"2026-12-07\"}\n  ],\n  \"ships_from\": {\"warehouse\": \"East Coast Warehouse\", \"region\": \"east\", \"quantity_available\": 168},\n  \"shipping_options\": [\n    {\"carrier\": \"Standard Shipping\", \"speed_tier\": \"standard\", \"price\": 5.99, \"delivery_window\": \"5-7 business days\"},\n    {\"carrier\": \"Express Shipping\", \"speed_tier\": \"express\", \"price\": 14.99, \"delivery_window\": \"2-3 business days\"},\n    {\"carrier\": \"Overnight Shipping\", \"speed_tier\": \"overnight\", \"price\": 29.99, \"delivery_window\": \"1-1 business days\"}\n  ]\n}\n```\n\nWould you like to add these headphones to your cart or see more details?"
     }
   },
   "graphs": {
@@ -389,7 +412,7 @@
       },
       "carrier": "Standard Shipping",
       "coupon": null,
-      "date": "2026-11-22",
+      "date": "2026-11-24",
       "discount": 0,
       "id": "b17cd72d-3b8b-57d3-882a-03b2b3b91747",
       "items": [

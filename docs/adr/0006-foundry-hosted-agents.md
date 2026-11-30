@@ -229,7 +229,7 @@ need the same managed identity and registry changes as the API service.
 |---|---|
 | `X-Agent-Secret` proves which agent is calling | Replaced by the gateway's Entra check and the Foundry Agent Consumer role; the header is not forwarded anyway [H5] |
 | `X-User-Context` signed token | Must travel as `x-client-user-context` (only `x-client-*` survives) [H5]; the verifier reads the new name. Accept both names while the fleet is mixed |
-| `X-User-Email`, `X-User-Role`, `X-Session-Id` headers | Not forwarded. Hosted specialists must run `A2A_IDENTITY=token` with a distinct `A2A_IDENTITY_KEY`; under the default `both` a hosted agent with no token would have no identity at all |
+| `X-User-Email`, `X-User-Role`, `X-Session-Id` headers | Not forwarded. Hosted specialists run `A2A_IDENTITY=token` (the default) with a distinct `A2A_IDENTITY_KEY`, which production requires |
 | ContextVars from the middleware | Unchanged: a small adapter verifies the token and sets them before `agent.run()` |
 | End user | Stays in our token. Foundry's per-user isolation keys on an Entra object id and the delegation needs a custom data action [H13]; our users are rows in our database |
 

@@ -65,11 +65,12 @@ public static class ParkPrechecks
 
     /// <summary>
     /// The sentence for a caller whose role the tool's roles exclude, else <c>null</c>. <c>admin</c> is always allowed (as in
-    /// <see cref="RoleGuard"/>); nothing is refused when guardrails are off or the tool declares no roles.
+    /// <see cref="RoleGuard"/>); nothing is refused when the tool declares no roles. Not gated by GuardrailsEnabled.
     /// </summary>
     public static string? RoleRefusal(AgentSettings settings, string canonicalTool, IReadOnlyList<string>? roles, string? role, ILogger? logger = null)
     {
-        if (!settings.GuardrailsEnabled || roles is null || RequiresRoleAttribute.Allows(roles, role ?? ""))
+        _ = settings; // kept for the call sites; authorization no longer reads GuardrailsEnabled
+        if (roles is null || RequiresRoleAttribute.Allows(roles, role ?? ""))
         {
             return null;
         }

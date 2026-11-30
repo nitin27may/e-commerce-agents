@@ -190,6 +190,13 @@ async def detail(approval: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+async def _order_number(pool: asyncpg.Pool, order_id: Any) -> str | None:
+    try:
+        return await pool.fetchval("SELECT order_number FROM orders WHERE id = $1", uuid.UUID(str(order_id)))
+    except (TypeError, ValueError):
+        return None
+
+
 async def _source_detail(pool: asyncpg.Pool, approval: dict[str, Any]) -> dict[str, Any] | None:
     ref = approval.get("source_ref")
     if not ref:
@@ -199,11 +206,14 @@ async def _source_detail(pool: asyncpg.Pool, approval: dict[str, Any]) -> dict[s
             "SELECT tool_name, tool_input, status, agent_name FROM tool_approval_requests WHERE id = $1", ref
         )
         if row:
+            tool_input = hitl._decode_jsonb(row["tool_input"]) or {}  # noqa: SLF001
             return {
                 "tool_name": row["tool_name"],
                 "agent_name": row["agent_name"],
                 "status": row["status"],
-                "tool_input": hitl._decode_jsonb(row["tool_input"]) or {},  # noqa: SLF001
+                "tool_input": tool_input,
+                # The reviewer reads the order the way the customer does (migration 0021). Staff may see any order.
+                "order_number": await _order_number(pool, tool_input.get("order_id")),
             }
     if approval["source"] == "event":
         decision = await autonomy.get_decision(pool, ref)

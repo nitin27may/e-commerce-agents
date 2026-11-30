@@ -28,6 +28,8 @@ public sealed class CustomerConfirmationGateTests : IAsyncLifetime
     private DatabasePool _pool = null!;
     private Guid _conversation;
     private string _order = "";
+    // What the customer reads in the sentences: the EC- number (migration 0021), never the UUID the tool arguments carry.
+    private string _orderNumber = "";
     private string _otherOrder = "";
     // Who is asking and in which session; applied to the request context inside each turn, because an AsyncLocal set in
     // InitializeAsync does not reach the test body.
@@ -51,6 +53,7 @@ public sealed class CustomerConfirmationGateTests : IAsyncLifetime
         await ResetAsync();
         _order = (await NewOrderAsync(Email)).ToString();
         _otherOrder = (await NewOrderAsync(Other)).ToString();
+        _orderNumber = await NumberOfAsync(_order);
         _conversation = await NewConversationAsync(Email);
         _caller = Email;
         _session = _conversation.ToString();
@@ -78,6 +81,13 @@ public sealed class CustomerConfirmationGateTests : IAsyncLifetime
         return await conn.ExecuteScalarAsync<Guid>(
             "INSERT INTO orders (user_id, status, total, shipping_address) VALUES (@userId, 'placed', 10, '{}'::jsonb) RETURNING id",
             new { userId });
+    }
+
+    private async Task<string> NumberOfAsync(string orderId)
+    {
+        await using var conn = await _pool.OpenAsync();
+        return await conn.ExecuteScalarAsync<string>("SELECT order_number FROM orders WHERE id = @id", new { id = Guid.Parse(orderId) })
+            ?? throw new InvalidOperationException("order has no order_number");
     }
 
     private async Task<Guid> NewConversationAsync(string email)
@@ -133,8 +143,9 @@ public sealed class CustomerConfirmationGateTests : IAsyncLifetime
         var (status, message) = await TurnAsync(Gate());
 
         status.Should().Be("confirmation_required");
-        message.Should().Be(Prompt(_order));
-        message.Should().Contain($"cancel order {_order}").And.EndWith(CustomerConfirmation.NotSubmitted);
+        message.Should().Be(Prompt(_orderNumber));
+        message.Should().Contain($"cancel order {_orderNumber}").And.EndWith(CustomerConfirmation.NotSubmitted);
+        message.Should().NotContain(_order, "the customer reads the order number, not the UUID");
         (await CountAsync("tool_approval_requests")).Should().Be(0);
         (await CountAsync("approvals")).Should().Be(0);
         (await StatusesAsync()).Should().Equal("pending");
@@ -151,7 +162,8 @@ public sealed class CustomerConfirmationGateTests : IAsyncLifetime
         var (status, message) = await TurnAsync(gate);
 
         status.Should().Be("pending_approval");
-        message.Should().StartWith(Parked + _order);
+        message.Should().StartWith(Parked + _orderNumber);
+        message.Should().NotContain(_order, "the customer reads the order number, not the UUID");
         (await CountAsync("tool_approval_requests")).Should().Be(1);
         (await CountAsync("approvals")).Should().Be(1);
         (await StatusesAsync()).Should().Equal("confirmed");
@@ -234,7 +246,7 @@ public sealed class CustomerConfirmationGateTests : IAsyncLifetime
 
         var (_, message) = await TurnAsync(gate, secondOrder);
 
-        message.Should().StartWith(Asked).And.Contain($"cancel order {secondOrder}");
+        message.Should().StartWith(Asked).And.Contain($"cancel order {await NumberOfAsync(secondOrder)}");
         (await CountAsync("tool_approval_requests")).Should().Be(0);
         (await StatusesAsync()).Should().Equal("pending", "pending");
     }

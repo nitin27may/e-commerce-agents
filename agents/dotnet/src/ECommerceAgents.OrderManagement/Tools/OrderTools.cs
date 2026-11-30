@@ -70,7 +70,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
 
         var clamped = Math.Clamp(limit, 1, MaxLimit);
         var sql = @"
-            SELECT o.id, o.status, o.total, o.discount_amount, o.coupon_code,
+            SELECT o.id, o.order_number, o.status, o.total, o.discount_amount, o.coupon_code,
                    o.shipping_carrier, o.tracking_number, o.created_at,
                    COUNT(oi.id) AS item_count
             FROM orders o
@@ -78,7 +78,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
             LEFT JOIN order_items oi ON oi.order_id = o.id
             WHERE u.email = @email
               AND (@status::text IS NULL OR o.status = @status)
-            GROUP BY o.id, o.status, o.total, o.discount_amount, o.coupon_code,
+            GROUP BY o.id, o.order_number, o.status, o.total, o.discount_amount, o.coupon_code,
                      o.shipping_carrier, o.tracking_number, o.created_at
             ORDER BY o.created_at DESC
             LIMIT @limit";
@@ -87,6 +87,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
         var rows = await conn.QueryAsync(sql, new { email, status, limit = clamped });
         return rows.Select(r => new OrderSummary(
             OrderId: ((Guid)r.id).ToString(),
+            OrderNumber: (string)r.order_number,
             Status: (string)r.status,
             Total: (decimal)r.total,
             DiscountAmount: r.discount_amount is null ? 0m : (decimal)r.discount_amount,
@@ -100,7 +101,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
 
     [Description("Get full order details including line items, status history, and tracking info.")]
     public async Task<object> GetOrderDetails(
-        [Description("UUID of the order")] string orderId
+        [Description("The order_id (UUID) of the order, never its EC- order number")] string orderId
     )
     {
         var email = RequestContext.CurrentUserEmail;
@@ -116,7 +117,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
 
         await using var conn = await _pool.OpenAsync();
         var order = await conn.QueryFirstOrDefaultAsync(
-            @"SELECT o.id, o.status, o.total, o.shipping_address,
+            @"SELECT o.id, o.order_number, o.status, o.total, o.shipping_address,
                      o.shipping_carrier, o.tracking_number,
                      o.coupon_code, o.discount_amount, o.created_at
               FROM orders o
@@ -171,6 +172,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
 
         return new OrderDetails(
             OrderId: ((Guid)order.id).ToString(),
+            OrderNumber: (string)order.order_number,
             Status: (string)order.status,
             Total: (decimal)order.total,
             DiscountAmount: order.discount_amount is null ? 0m : (decimal)order.discount_amount,
@@ -186,7 +188,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
 
     [Description("Get latest tracking status and location for an order.")]
     public async Task<object> GetOrderTracking(
-        [Description("UUID of the order")] string orderId
+        [Description("The order_id (UUID) of the order, never its EC- order number")] string orderId
     )
     {
         var email = RequestContext.CurrentUserEmail;
@@ -202,7 +204,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
 
         await using var conn = await _pool.OpenAsync();
         var order = await conn.QueryFirstOrDefaultAsync(
-            @"SELECT o.id, o.status, o.shipping_carrier, o.tracking_number
+            @"SELECT o.id, o.order_number, o.status, o.shipping_carrier, o.tracking_number
               FROM orders o
               JOIN users u ON o.user_id = u.id
               WHERE o.id = @id AND u.email = @email",
@@ -218,6 +220,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
         {
             return new OrderTracking(
                 OrderId: ((Guid)order.id).ToString(),
+                OrderNumber: (string)order.order_number,
                 Status: status,
                 ShippingCarrier: null,
                 TrackingNumber: null,
@@ -251,6 +254,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
 
         return new OrderTracking(
             OrderId: ((Guid)order.id).ToString(),
+            OrderNumber: (string)order.order_number,
             Status: status,
             ShippingCarrier: (string?)order.shipping_carrier,
             TrackingNumber: (string?)order.tracking_number,
@@ -272,7 +276,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
     [Description("Cancel an order. Only orders in 'placed' or 'confirmed' status can be cancelled.")]
     [ECommerceAgents.Shared.Guardrails.RequiresRole("customer", "seller")]
     public async Task<CancelOrderResult> CancelOrder(
-        [Description("UUID of the order to cancel")] string orderId,
+        [Description("The order_id (UUID) of the order to cancel, never its EC- order number")] string orderId,
         [Description("Reason for cancellation")] string reason
     )
     {
@@ -305,7 +309,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
 
         // FOR UPDATE OF o so a concurrent cancel blocks behind us.
         var order = await conn.QueryFirstOrDefaultAsync(
-            @"SELECT o.id, o.status, o.total
+            @"SELECT o.id, o.order_number, o.status, o.total
               FROM orders o
               JOIN users u ON o.user_id = u.id
               WHERE o.id = @id AND u.email = @email
@@ -325,6 +329,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
                 Error:
                     $"Cannot cancel order in '{currentStatus}' status. Only 'placed' or 'confirmed' orders can be cancelled.",
                 OrderId: ((Guid)order.id).ToString(),
+                OrderNumber: (string)order.order_number,
                 CurrentStatus: currentStatus,
                 PreviousStatus: null,
                 NewStatus: null,
@@ -351,6 +356,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
         return new CancelOrderResult(
             Error: null,
             OrderId: ((Guid)order.id).ToString(),
+            OrderNumber: (string)order.order_number,
             CurrentStatus: null,
             PreviousStatus: currentStatus,
             NewStatus: "cancelled",
@@ -364,7 +370,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
     [Description("Modify the shipping address of an order. Only orders that haven't shipped yet can be modified.")]
     [ECommerceAgents.Shared.Guardrails.RequiresRole("customer", "seller")]
     public async Task<ModifyOrderResult> ModifyOrder(
-        [Description("UUID of the order to modify")] string orderId,
+        [Description("The order_id (UUID) of the order to modify, never its EC- order number")] string orderId,
         [Description("New shipping address: street, city, state, zip, country")]
             ShippingAddressInput newAddress
     )
@@ -398,7 +404,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
         await using var tx = await conn.BeginTransactionAsync();
 
         var order = await conn.QueryFirstOrDefaultAsync(
-            @"SELECT o.id, o.status
+            @"SELECT o.id, o.order_number, o.status
               FROM orders o
               JOIN users u ON o.user_id = u.id
               WHERE o.id = @id AND u.email = @email
@@ -418,6 +424,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
                 Error:
                     $"Cannot modify order in '{currentStatus}' status. Only 'placed' or 'confirmed' orders can be modified.",
                 OrderId: ((Guid)order.id).ToString(),
+                OrderNumber: (string)order.order_number,
                 CurrentStatus: currentStatus,
                 NewAddress: null,
                 Message: null
@@ -442,6 +449,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
         return new ModifyOrderResult(
             Error: null,
             OrderId: ((Guid)order.id).ToString(),
+            OrderNumber: (string)order.order_number,
             CurrentStatus: null,
             NewAddress: newAddress,
             Message: $"Shipping address updated for order {orderGuid}."
@@ -453,6 +461,7 @@ public sealed class OrderTools(DatabasePool pool, AgentSettings settings)
 
 public sealed record OrderSummary(
     string OrderId,
+    string OrderNumber,
     string Status,
     decimal Total,
     decimal DiscountAmount,
@@ -477,6 +486,7 @@ public sealed record OrderStatusEntry(string Status, string? Notes, string? Loca
 
 public sealed record OrderDetails(
     string OrderId,
+    string OrderNumber,
     string Status,
     decimal Total,
     decimal DiscountAmount,
@@ -491,6 +501,7 @@ public sealed record OrderDetails(
 
 public sealed record OrderTracking(
     string OrderId,
+    string OrderNumber,
     string Status,
     string? ShippingCarrier,
     string? TrackingNumber,
@@ -502,6 +513,7 @@ public sealed record OrderTracking(
 public sealed record CancelOrderResult(
     string? Error,
     string OrderId,
+    string? OrderNumber,
     string? CurrentStatus,
     string? PreviousStatus,
     string? NewStatus,
@@ -511,18 +523,19 @@ public sealed record CancelOrderResult(
 )
 {
     public static CancelOrderResult Failure(string error) =>
-        new(error, "", null, null, null, null, null, null);
+        new(error, "", null, null, null, null, null, null, null);
 }
 
 public sealed record ModifyOrderResult(
     string? Error,
     string OrderId,
+    string? OrderNumber,
     string? CurrentStatus,
     ShippingAddressInput? NewAddress,
     string? Message
 )
 {
-    public static ModifyOrderResult Failure(string error) => new(error, "", null, null, null);
+    public static ModifyOrderResult Failure(string error) => new(error, "", null, null, null, null);
 }
 
 /// <summary>

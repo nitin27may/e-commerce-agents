@@ -80,7 +80,7 @@ async def get_seller_orders(
     where = " AND ".join(conditions)
     async with pool.acquire() as conn:
         rows = await conn.fetch(
-            f"""SELECT DISTINCT o.id, o.status, o.total, o.created_at,
+            f"""SELECT DISTINCT o.id, o.order_number, o.status, o.total, o.created_at,
                        buyer.name as buyer_name, buyer.email as buyer_email,
                        COUNT(oi.id) as item_count
                 FROM orders o
@@ -89,13 +89,14 @@ async def get_seller_orders(
                 JOIN users seller ON p.seller_id = seller.id
                 JOIN users buyer ON o.user_id = buyer.id
                 WHERE {where}
-                GROUP BY o.id, o.status, o.total, o.created_at, buyer.name, buyer.email
+                GROUP BY o.id, o.order_number, o.status, o.total, o.created_at, buyer.name, buyer.email
                 ORDER BY o.created_at DESC LIMIT {safe_limit}""",
             *args,
         )
         return [
             {
                 "order_id": str(r["id"]),
+                "order_number": r["order_number"],
                 "status": r["status"],
                 "total": float(r["total"]),
                 "date": r["created_at"].isoformat(),

@@ -55,13 +55,41 @@ from .grounded import grounded_run
 _UUID_RE = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 
+_ORDER_NUMBER_RE = re.compile(r"\bEC-[0-9A-HJKMNP-TV-Z]{8}\b", re.IGNORECASE)
+# Product names are matched on their distinctive words; these carry no identity.
+_STOPWORDS = {"with", "from", "that", "this", "your", "pro", "max", "plus", "the", "and", "for"}
+
+
 def _extract_uuid(text: str) -> str | None:
     match = _UUID_RE.search(text)
     return match.group(0) if match else None
 
 
-async def _resolve_product_id(message: str) -> tuple[str | None, str | None]:
-    """Returns ``(product_id, error_message)`` — exactly one is set."""
+def _earlier_texts(history: list[dict[str, str]] | None) -> list[str]:
+    """Earlier turns' text, newest first: a follow-up refers to the most recent thing mentioned."""
+    return [
+        t["content"] for t in reversed(history or []) if t.get("role") in ("user", "assistant") and t.get("content")
+    ]
+
+
+def _names_the_product(message: str, name: str) -> bool:
+    """Whether the message names this product: a distinctive word of its name, or a model code inside one ("XM5")."""
+    name_words = [w for w in re.findall(r"[a-z0-9]+", name.lower()) if len(w) > 2 and w not in _STOPWORDS]
+    message_words = [w for w in re.findall(r"[a-z0-9]+", message.lower()) if w not in _STOPWORDS]
+    if any(w in message_words for w in name_words):
+        return True
+    distinctive = [w for w in message_words if len(w) >= 3 and (any(c.isdigit() for c in w) or len(w) >= 5)]
+    return any(d in w for d in distinctive for w in name_words)
+
+
+async def _resolve_product_id(
+    message: str, history: list[dict[str, str]] | None = None
+) -> tuple[str | None, str | None]:
+    """Returns ``(product_id, error_message)`` — exactly one is set.
+
+    In order: an id in the message; a search hit the message actually names; a product id from the earlier turns
+    (so "is now a good time to buy it?" means the product on screen); the top search hit.
+    """
     uid = _extract_uuid(message)
     if uid:
         return uid, None
@@ -70,16 +98,54 @@ async def _resolve_product_id(message: str) -> tuple[str | None, str | None]:
 
     search_fn = getattr(product_discovery_tools.search_products, "func", product_discovery_tools.search_products)
     results = await search_fn(query=message, limit=1)
+    if results and _names_the_product(message, str(results[0].get("name", ""))):
+        return results[0]["id"], None
+    for text in _earlier_texts(history):
+        earlier = _extract_uuid(text)
+        if earlier:
+            return earlier, None
     if not results:
         return None, f"Couldn't find a product matching {message!r}."
     return results[0]["id"], None
 
 
-async def _resolve_order(message: str) -> tuple[str | None, float | None, str | None]:
-    """Returns ``(order_id, order_total, error_message)``."""
+async def _order_id_for_number(number: str) -> str | None:
+    """The caller's own order with this number (migration 0021), or None."""
+    from shared.context import current_user_email
+    from shared.db import get_pool
+
+    return await get_pool().fetchval(
+        """SELECT o.id::text FROM orders o JOIN users u ON u.id = o.user_id
+            WHERE o.order_number = $1 AND lower(u.email) = lower($2)""",
+        number.upper(),
+        current_user_email.get(""),
+    )
+
+
+async def _order_ref(text: str) -> str | None:
+    uid = _extract_uuid(text)
+    if uid:
+        return uid
+    number = _ORDER_NUMBER_RE.search(text)
+    return await _order_id_for_number(number.group(0)) if number else None
+
+
+async def _resolve_order(
+    message: str, history: list[dict[str, str]] | None = None
+) -> tuple[str | None, float | None, str | None]:
+    """Returns ``(order_id, order_total, error_message)``.
+
+    In order: an order id or EC- number in the message; one from the earlier turns, newest first (so "return it"
+    means the order just discussed); the customer's latest order.
+    """
     import order_management.tools as order_tools
 
-    uid = _extract_uuid(message)
+    uid = await _order_ref(message)
+    if not uid:
+        for text in _earlier_texts(history):
+            uid = await _order_ref(text)
+            if uid:
+                break
     if uid:
         details_fn = getattr(order_tools.get_order_details, "func", order_tools.get_order_details)
         details = await details_fn(order_id=uid)
@@ -127,7 +193,7 @@ class PrePurchaseMode:
     async def run(self, message: str, ctx: RunContext) -> AsyncIterator[OrchestrationEvent]:
         from workflows.pre_purchase import PrePurchaseWorkflow, ResearchState
 
-        product_id, error = await _resolve_product_id(message)
+        product_id, error = await _resolve_product_id(message, ctx.history)
         if error:
             yield OrchestrationEvent(kind="error", payload={"message": error})
             yield OrchestrationEvent(
@@ -260,7 +326,7 @@ class ReturnReplaceMode:
             )
             return
 
-        order_id, order_total, error = await _resolve_order(message)
+        order_id, order_total, error = await _resolve_order(message, ctx.history)
         if error:
             yield OrchestrationEvent(kind="error", payload={"message": error})
             yield OrchestrationEvent(

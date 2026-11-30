@@ -169,14 +169,22 @@ async def _statuses(pool: asyncpg.Pool) -> list[str]:
     return [r["status"] for r in await pool.fetch("SELECT status FROM customer_confirmations ORDER BY created_at")]
 
 
+async def _number(pool: asyncpg.Pool, order_id: str) -> str:
+    """The order number the customer reads (migration 0021): the sentences name it instead of the UUID."""
+    return await pool.fetchval("SELECT order_number FROM orders WHERE id = $1", order_id)
+
+
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_first_request_asks_the_customer_and_creates_nothing_for_staff(pool: asyncpg.Pool) -> None:
     executed: list[str] = []
     text = await _turn("Cancel my order please", executed=executed)
 
-    assert text == cc.confirmation_prompt("cancel_order", {"order_id": ORDER_ID})
-    assert f"cancel order {ORDER_ID}" in text and "I have not submitted anything for approval." in text
+    number = await _number(pool, ORDER_ID)
+    assert text == cc.confirmation_prompt("cancel_order", {"order_id": number})
+    assert ORDER_ID not in text
+    assert f"cancel order {await _number(pool, ORDER_ID)}" in text and ORDER_ID not in text
+    assert "I have not submitted anything for approval." in text
     assert executed == []
     assert await _requests(pool) == 0 and await _approvals(pool) == 0
     assert await _statuses(pool) == ["pending"]
@@ -188,7 +196,7 @@ async def test_an_explicit_yes_on_the_next_turn_parks_it_for_staff_once(pool: as
     await _turn("Cancel my order please")
     text = await _turn("Yes, please")
 
-    assert text.startswith("I have asked a team member to approve cancelling order " + ORDER_ID)
+    assert text.startswith("I have asked a team member to approve cancelling order " + await _number(pool, ORDER_ID))
     assert await _requests(pool) == 1 and await _approvals(pool) == 1
     assert await _statuses(pool) == ["confirmed"]
     # The staff step is unchanged: an inbox row owned by the requester, nothing executed.
@@ -258,7 +266,9 @@ async def test_different_arguments_are_a_different_question(pool: asyncpg.Pool) 
     )
     text = await _turn("yes", {"order_id": other_order, "reason": "x"})
 
-    assert f"cancel order {other_order}" in text and text.startswith("Before I send this for approval")
+    assert f"cancel order {await _number(pool, other_order)}" in text and text.startswith(
+        "Before I send this for approval"
+    )
     assert await _requests(pool) == 0
     assert await _statuses(pool) == ["pending", "pending"]
 

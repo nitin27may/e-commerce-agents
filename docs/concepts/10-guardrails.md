@@ -73,7 +73,8 @@ worth knowing:
   inbound messages for high-precision injection phrasing before they reach the model. By default
   it's *observe-only* — it flags and logs, but still lets the message through — because blocking
   on a regex match risks refusing a legitimate message that happens to contain a similar phrase.
-  Setting `GUARDRAILS_BLOCK_ON_INJECTION=true` escalates it to a hard refusal. **What it can't do:**
+  Setting `GUARDRAILS_BLOCK_ON_INJECTION=true` escalates it to a hard refusal of the customer's newest message
+  (an earlier flagged turn or an attack quoted in a tool result is recorded but does not refuse). **What it can't do:**
   it only catches phrasing matching its known patterns — a sufficiently different injection attempt
   can still get through undetected. It's a layer, not a guarantee.
 - **`OutputSanitizationMiddleware`** ([`shared/guardrails/output_middleware.py`](https://github.com/nitin27may/e-commerce-agents/blob/main/agents/python/shared/guardrails/output_middleware.py)) is the defense

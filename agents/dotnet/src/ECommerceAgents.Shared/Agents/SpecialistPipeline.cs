@@ -816,7 +816,10 @@ public static class SpecialistPipeline
         }
 
         RequestContext.SetGuardrailFlag("injection_detected", true);
-        if (settings.GuardrailsBlockOnInjection)
+        // Block only when the customer's newest message carries the markers; history and tool results are recorded
+        // but never block, or one flagged turn would refuse every later turn. Mirrors Python's middleware.
+        var latestUser = messages.LastOrDefault(m => m.Role == ChatRole.User);
+        if (settings.GuardrailsBlockOnInjection && latestUser is not null && Sanitize.ContainsInjectionMarkers(latestUser.Text))
         {
             logger.LogWarning("guardrails.injection_blocked blocking=True");
             RequestContext.SetGuardrailFlag("injection_blocked", true);

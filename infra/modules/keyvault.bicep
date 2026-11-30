@@ -32,7 +32,7 @@ param seedStaffPassword string
 param llmApiKey string = ''
 @description('Write the postgres-admin-password secret. Nothing reads it (the apps use database-url, which carries the password); the small profile turns it off so the password exists in one secret only.')
 param storePostgresPassword bool = true
-@description('Write a2a-identity-key, oauth-seed-key and auth-signing-key-encryption-key. The first is optional outside token mode (the key falls back to the agent secret) and the other two are read only with AUTH_MODE=oauth; the small profile turns them off unless the auth server is deployed.')
+@description('Write oauth-seed-key and auth-signing-key-encryption-key, read only with AUTH_MODE=oauth; the small profile turns them off unless the auth server is deployed. a2a-identity-key is always written.')
 param storeAuthSecrets bool = true
 @description('Write the llm-api-key secret. A plain flag, not !empty(llmApiKey): a secure value is not known when the template is evaluated offline.')
 param storeLlmApiKey bool = false
@@ -97,7 +97,9 @@ resource agentSecretEntry 'Microsoft.KeyVault/vaults/secrets@2025-05-01' = {
   properties: { value: agentSharedSecret }
 }
 
-resource a2aKeyEntry 'Microsoft.KeyVault/vaults/secrets@2025-05-01' = if (storeAuthSecrets) {
+// Always written: A2A_IDENTITY=token is the default, and outside development the agents refuse to start without a key
+// distinct from the agent secret. It used to be skipped with the auth-server secrets on the small profile.
+resource a2aKeyEntry 'Microsoft.KeyVault/vaults/secrets@2025-05-01' = {
   parent: vault
   name: 'a2a-identity-key'
   properties: { value: a2aIdentityKey }

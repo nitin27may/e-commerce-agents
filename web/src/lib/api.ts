@@ -561,6 +561,7 @@ export interface ProductDetail extends ProductSummary {
 
 export interface OrderSummary {
   id: string;
+  order_number?: string | null;
   status: string;
   total: number;
   carrier: string | null;
@@ -592,6 +593,7 @@ export interface OrderReturn {
 
 export interface OrderDetail {
   id: string;
+  order_number?: string | null;
   status: string;
   total: number;
   /** Empty object when the order has none. */
@@ -631,6 +633,7 @@ export interface SellerProduct extends ProductSummary {
 
 export interface SellerOrder {
   id: string;
+  order_number?: string | null;
   status: string;
   total: number;
   date: string;

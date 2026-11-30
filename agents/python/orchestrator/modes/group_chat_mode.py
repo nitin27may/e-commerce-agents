@@ -43,7 +43,23 @@ def _format_transcript(transcript: list[dict[str, str]]) -> str:
     return "\n".join(f"{turn['speaker']}: {turn['text']}" for turn in transcript)
 
 
-def _make_agent_responder(panel_name: str, instructions: str) -> Callable[[str, list[dict[str, str]]], Awaitable[str]]:
+# How much of the conversation a panelist sees: enough for "is it worth it?" to know what "it" is, bounded so a long
+# conversation does not grow every panelist's prompt without limit.
+_EARLIER_TURNS = 6
+_EARLIER_CHARS = 500
+
+
+def _format_earlier(history: list[dict[str, str]] | None) -> str:
+    turns = [t for t in history or [] if t.get("role") in ("user", "assistant") and t.get("content")]
+    lines = [f"{t['role']}: {t['content'][:_EARLIER_CHARS]}" for t in turns[-_EARLIER_TURNS:]]
+    return "\n".join(lines)
+
+
+def _make_agent_responder(
+    panel_name: str, instructions: str, history: list[dict[str, str]] | None = None
+) -> Callable[[str, list[dict[str, str]]], Awaitable[str]]:
+    earlier = _format_earlier(history)
+
     async def _respond(question: str, transcript: list[dict[str, str]]) -> str:
         from agent_framework import Agent
 
@@ -63,6 +79,8 @@ def _make_agent_responder(panel_name: str, instructions: str) -> Callable[[str, 
             middleware=build_specialist_middleware(),
         )
         prompt = f"Question: {question}\n\nTranscript so far:\n{_format_transcript(transcript)}"
+        if earlier:
+            prompt = f"Earlier in this conversation:\n{earlier}\n\n{prompt}"
         response = await agent.run(prompt)
         # Accounting only — never part of the panelist's text, which the next
         # panelist and the moderator read.
@@ -86,10 +104,12 @@ class GroupChatMode:
     def __init__(self, panelists: list[tuple[str, Callable]] | None = None) -> None:
         self._panelists = panelists
 
-    def _resolve_panelists(self) -> list[tuple[str, Callable]]:
+    def _resolve_panelists(self, history: list[dict[str, str]] | None = None) -> list[tuple[str, Callable]]:
         if self._panelists is not None:
             return self._panelists
-        return [(name, _make_agent_responder(name, instructions)) for name, instructions in _PANEL_PROMPTS.items()]
+        return [
+            (name, _make_agent_responder(name, instructions, history)) for name, instructions in _PANEL_PROMPTS.items()
+        ]
 
     @grounded_run
     async def run(self, message: str, ctx: RunContext) -> AsyncIterator[OrchestrationEvent]:
@@ -98,7 +118,7 @@ class GroupChatMode:
         reset_grounding_ledger()
         run_usage = begin_run_usage()
 
-        panelists = self._resolve_panelists()
+        panelists = self._resolve_panelists(ctx.history)
         maf_workflow = GroupChatWorkflow(panelists=panelists)._build()
         state = GroupChatState(question=message)
 

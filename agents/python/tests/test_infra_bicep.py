@@ -835,14 +835,14 @@ def test_reference_has_a_basic_registry_and_the_apps_pull_from_it_with_the_ident
         assert "'identity'" in registries, f"{name} pulls with the user-assigned identity, not an admin password"
 
 
-def test_reference_wires_a2a_token_mode_with_the_distinct_key(snapshots: dict[str, Apps]) -> None:
-    for name in (f"ca-{n}" for n in BACKENDS):
-        env = _env(snapshots["reference"][name])
-        assert env["A2A_IDENTITY"]["value"] == "token", name
+def test_every_profile_wires_a2a_token_mode_with_the_distinct_key(snapshots: dict[str, Apps]) -> None:
+    # token on every profile: a deployment sets ENVIRONMENT=production, where the settings refuse headers or both.
+    for profile, name in ((p, f"ca-{n}") for p in ("reference", "demo-mini-false") for n in BACKENDS):
+        env = _env(snapshots[profile][name])
+        assert env["A2A_IDENTITY"]["value"] == "token", (profile, name)
         # The key is its own Key Vault secret, generated apart from the shared secret by preprovision.
-        assert env["A2A_IDENTITY_KEY"]["secretRef"] == "a2a-identity-key"
-        assert env["AGENT_SHARED_SECRET"]["secretRef"] == "agent-shared-secret"
-    assert _env(snapshots["demo-mini-false"]["ca-orchestrator"])["A2A_IDENTITY"]["value"] == "both"
+        assert env["A2A_IDENTITY_KEY"]["secretRef"] == "a2a-identity-key", (profile, name)
+        assert env["AGENT_SHARED_SECRET"]["secretRef"] == "agent-shared-secret", (profile, name)
 
 
 def test_reference_defaults_to_entra_auth_to_the_model(
@@ -1766,7 +1766,8 @@ def test_the_readme_and_docs_carry_the_button_in_its_own_marked_section() -> Non
 # Keyless architecture and full teardown.
 # ----------------------------------------------------------------------------------------------
 
-KEYLESS_SECRETS = {"jwt-secret", "agent-shared-secret", "database-url", "seed-staff-password"}
+# a2a-identity-key is always present: token mode is the default, and production refuses to start without a distinct key.
+KEYLESS_SECRETS = {"jwt-secret", "agent-shared-secret", "a2a-identity-key", "database-url", "seed-staff-password"}
 SURVIVOR_CLASSES = [  # (name in the docs table, text azure-down --dry-run must contain)
     ("Log Analytics workspace", "Log Analytics workspace"),
     ("Key Vault", "soft-deleted Key Vault"),
@@ -1791,8 +1792,9 @@ def test_small_profile_apps_authenticate_to_the_model_and_the_vault_by_identity(
             continue
         env = _env(app)
         assert "AZURE_OPENAI_KEY" not in env and "OPENAI_API_KEY" not in env, name
-        for dropped in ("A2A_IDENTITY_KEY", "OAUTH_SEED_KEY", "AUTH_SIGNING_KEY_ENCRYPTION_KEY"):
+        for dropped in ("OAUTH_SEED_KEY", "AUTH_SIGNING_KEY_ENCRYPTION_KEY"):
             assert dropped not in env, f"{name}: {dropped}"
+        assert env["A2A_IDENTITY_KEY"]["secretRef"] == "a2a-identity-key", name
         assert env["AZURE_CLIENT_ID"]["value"], name
         # Key Vault references are resolved by the user-assigned identity, never by a key.
         for secret in app["properties"]["configuration"].get("secrets", []):

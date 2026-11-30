@@ -1,6 +1,7 @@
 using ECommerceAgents.Shared.Configuration;
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace ECommerceAgents.Shared.Tests;
@@ -61,7 +62,7 @@ public sealed class A2ASettingsTests
     {
         var settings = Load();
 
-        settings.A2aIdentity.Should().Be("both");
+        settings.A2aIdentity.Should().Be("token");
         settings.A2aIdentityKey.Should().BeEmpty();
         settings.A2aIdentityTtlSeconds.Should().Be(300);
     }
@@ -81,5 +82,43 @@ public sealed class A2ASettingsTests
         var load = () => Load(("A2A_IDENTITY", value));
 
         load.Should().Throw<InvalidOperationException>().WithMessage("*A2A_IDENTITY*");
+    }
+
+    // Outside development only token with a distinct key starts (mirrors tests/test_a2a_identity_defaults.py).
+    private static readonly string SharedSecret = new string('a', 64);
+    private static readonly string DistinctKey = new string('b', 64);
+
+    private static AgentSettings Production(string mode, string key) => new()
+    {
+        JwtSecret = new string('c', 64),
+        AgentSharedSecret = SharedSecret,
+        Environment = "production",
+        A2aIdentity = mode,
+        A2aIdentityKey = key,
+    };
+
+    [Theory]
+    [InlineData("headers")]
+    [InlineData("both")]
+    public void Production_RefusesHeaderIdentity(string mode)
+    {
+        var act = () => AgentSettingsValidator.Validate(Production(mode, DistinctKey), NullLogger.Instance);
+        act.Should().Throw<InvalidOperationException>().WithMessage("*trusts plain identity headers*");
+    }
+
+    [Fact]
+    public void Production_RefusesAKeyThatIsNotDistinct()
+    {
+        var empty = () => AgentSettingsValidator.Validate(Production("token", ""), NullLogger.Instance);
+        empty.Should().Throw<InvalidOperationException>().WithMessage("A2A_IDENTITY_KEY must be set, and differ*");
+        var same = () => AgentSettingsValidator.Validate(Production("token", SharedSecret), NullLogger.Instance);
+        same.Should().Throw<InvalidOperationException>().WithMessage("A2A_IDENTITY_KEY must be set, and differ*");
+    }
+
+    [Fact]
+    public void Production_AcceptsTokenWithADistinctKey()
+    {
+        var act = () => AgentSettingsValidator.Validate(Production("token", DistinctKey), NullLogger.Instance);
+        act.Should().NotThrow();
     }
 }

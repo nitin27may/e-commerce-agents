@@ -260,7 +260,11 @@ async def evaluate(
     session = session_id or ""
     latest = await latest_user_message(user_email, session_id, user_message)
     latest_norm = normalize_text(latest)
-    prompt = confirmation_prompt(tool_name, tool_input)
+    from shared.order_refs import display_input
+
+    # The question names the order by its number (EC-...), not the UUID in the arguments; args_key above still uses
+    # the exact arguments, so what the customer confirms is unchanged.
+    prompt = confirmation_prompt(tool_name, await display_input(user_email, tool_input))
 
     async with get_pool().acquire() as conn, conn.transaction():
         await conn.execute(

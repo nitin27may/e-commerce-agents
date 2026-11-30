@@ -14,6 +14,39 @@ Releases are cut with `scripts/bump_version.py` and `.github/workflows/release.y
 
 ## [Unreleased]
 
+### Added
+
+- **Order numbers.** Every order has a number a customer can read out to support, such as `EC-7K3P9Q2M`, beside its
+  internal UUID (migration 0021). It is 8 characters from Crockford's base32 alphabet, derived from the order's UUID
+  (so seeded orders keep their numbers on every fresh database), unique, and random rather than sequential, so it
+  reveals no order volume. The chat, the order card, the orders pages, the seller dashboard, the approvals inbox,
+  checkout and both fixed sentences (the confirmation question and the "sent for approval" reply) show it, on both
+  stacks. Tools still take the UUID; their results carry both, and the prompts tell the model to name the number. The
+  sentence lookup is scoped to the caller, so it never names another customer's order.
+
+### Changed
+
+- **Follow-ups keep their context in every mode** (both stacks). Only the tool router passed the conversation on, so
+  in handoff, group chat and the workflows a follow-up ("is it in stock?", "return it") started cold. The handoff
+  triage agent now sees the earlier turns; group-chat panelists see the last six; the workflows resolve the product
+  and the order from the message first, then from the earlier turns (an `EC-` number included), before the old
+  fallbacks.
+- **`A2A_IDENTITY` defaults to `token`** in code, compose, `.env.example` and every Azure profile. Outside development
+  both stacks refuse to start with `headers` or `both`, or with an `A2A_IDENTITY_KEY` that is empty or equal to
+  `AGENT_SHARED_SECRET`: those let any holder of the shared secret act as any user. Development only warns.
+
+### Fixed
+
+- **Authorization no longer switches off with the guardrails** (both stacks). `GUARDRAILS_ENABLED=false` skipped every
+  role check, so disabling the guardrail layers to debug a false positive let a customer call seller-only tools.
+- **Injection block mode no longer locks a conversation.** It refused whenever any message in the call was flagged, so
+  one flagged turn refused every later turn, and a review quoting an attack refused the shopper who asked about it.
+  It now refuses only the customer's newest message; earlier hits are still recorded.
+- **Specialists kept the conversation only in header identity mode.** They rebuilt history from the `x-session-id`
+  header, which `token` mode does not send; they now read the verified session id. .NET already did.
+- **The `small` Azure profile did not provision `a2a-identity-key`** (it travelled with the auth-server secrets), so
+  `token` identity had no distinct key there. It is now always written to Key Vault and mounted.
+
 ## [1.5.0] - 2026-11-28
 
 Since 1.4.0 the project gains a customer confirmation step before gated actions, more event autonomy, an opt-in

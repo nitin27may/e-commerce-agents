@@ -34,7 +34,7 @@
     "httpConcurrency": 20
   },
   "openAiAuth": "key",
-  "a2aIdentity": "both",
+  "a2aIdentity": "token",
   "imageSource": "ghcr",
   "network": {
     "enabled": false,

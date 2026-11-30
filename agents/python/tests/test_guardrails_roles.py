@@ -49,10 +49,11 @@ async def test_denies_missing_role() -> None:
     assert out["error"] == "permission_denied"
 
 
-async def test_disabled_bypasses(monkeypatch) -> None:
+async def test_disabled_guardrails_still_deny(monkeypatch) -> None:
+    # GUARDRAILS_ENABLED switches the guardrail layers, not authorization.
     monkeypatch.setattr(settings, "GUARDRAILS_ENABLED", False)
     current_user_role.set("customer")
-    assert await _sample(5) == {"ok": 5}
+    assert (await _sample(5))["error"] == "permission_denied"
 
 
 def test_decorator_preserves_signature() -> None:
@@ -90,7 +91,7 @@ async def test_ensure_role_denies() -> None:
     assert denied and denied["error"] == "permission_denied"
 
 
-async def test_ensure_role_disabled(monkeypatch) -> None:
+async def test_ensure_role_still_denies_with_guardrails_off(monkeypatch) -> None:
     monkeypatch.setattr(settings, "GUARDRAILS_ENABLED", False)
     current_user_role.set("customer")
-    assert ensure_role("seller", "admin", tool="t") is None
+    assert ensure_role("seller", "admin", tool="t") is not None

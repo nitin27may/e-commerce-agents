@@ -75,7 +75,7 @@ public sealed class ContextEnricherTests : IAsyncLifetime
         result.UserContext.Should().Contain("User Preferences");
         // The full id must be present (the model passes it to tools); a truncated form is unusable.
         foreach (var order in result.RecentOrders)
-            result.UserContext.Should().Contain($"order_id={order.Id} |");
+            result.UserContext.Should().Contain($"{order.OrderNumber} (order_id={order.Id}) |");
         result.UserContext.Should().NotContain("...");
     }
 

@@ -89,12 +89,12 @@ test.describe("Chat Shopping Experience", () => {
     expect(text).not.toContain("```order");
     expect(text?.length).toBeGreaterThan(50);
 
-    // order-card.tsx always renders a #<shortId> tracking chip for any
-    // order it displays — a real structural marker, not a length check.
-    // .first(): a status question legitimately renders a card per matching
-    // order, and this asserts that a real order card rendered, not that
-    // exactly one did.
-    await expect(page.getByText(/^#[0-9a-f]{8}/).first()).toBeVisible();
+    // order-card.tsx always names the order it displays: its order number
+    // (EC-XXXXXXXX), or the #<shortId> fallback when none can be found — a
+    // real structural marker, not a length check. .first(): a status question
+    // legitimately renders a card per matching order, and this asserts that a
+    // real order card rendered, not that exactly one did.
+    await expect(page.getByText(/^(EC-[0-9A-HJKMNP-TV-Z]{8}|#[0-9a-f]{8})$/).first()).toBeVisible();
   });
 
   test("should ask to add product to cart", async ({ page }) => {

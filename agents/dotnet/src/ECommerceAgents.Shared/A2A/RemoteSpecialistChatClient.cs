@@ -31,6 +31,19 @@ public sealed class RemoteSpecialistChatClient(
     A2AClient client) : IChatClient
 {
     /// <summary>
+    /// The <see cref="ChatMessage.AdditionalProperties"/> key that marks an earlier turn the handoff mode gave its triage
+    /// agent. A specialist rebuilds the conversation from the session itself, so these are not sent to it a second time.
+    /// Same key as Python's <c>from_history</c>.
+    /// </summary>
+    public const string FromHistoryKey = "from_history";
+
+    /// <summary>Whether <paramref name="message"/> is an earlier turn marked with <see cref="FromHistoryKey"/>.</summary>
+    public static bool IsFromHistory(ChatMessage message) =>
+        message.AdditionalProperties is { } props
+        && props.TryGetValue(FromHistoryKey, out var marked)
+        && marked is true;
+
+    /// <summary>
     /// Sends the latest user turn over A2A and returns the reply as one message.
     /// </summary>
     /// <remarks>
@@ -89,6 +102,8 @@ public sealed class RemoteSpecialistChatClient(
     {
         List<ChatMessage> ordered = messages
             .Where(m => m.Role == ChatRole.User || m.Role == ChatRole.Assistant)
+            // Earlier turns the handoff mode marked: the specialist reads the conversation from its session.
+            .Where(m => !IsFromHistory(m))
             .Where(m => !string.IsNullOrWhiteSpace(m.Text))
             .ToList();
 

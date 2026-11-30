@@ -257,7 +257,7 @@ public static class AgentSettingsLoader
             A2aPublicBaseUrl = Get("A2A_PUBLIC_BASE_URL").Trim(),
             A2aMaxActiveTasks = InRange("A2A_MAX_ACTIVE_TASKS", GetInt("A2A_MAX_ACTIVE_TASKS", 32), 1, int.MaxValue),
             A2aMaxActiveTasksPerCaller = InRange("A2A_MAX_ACTIVE_TASKS_PER_CALLER", GetInt("A2A_MAX_ACTIVE_TASKS_PER_CALLER", 8), 1, int.MaxValue),
-            A2aIdentity = ValidatedA2aIdentity(Get("A2A_IDENTITY", "both")),
+            A2aIdentity = ValidatedA2aIdentity(Get("A2A_IDENTITY", "token")),
             A2aIdentityKey = Get("A2A_IDENTITY_KEY").Trim(),
             A2aIdentityTtlSeconds = InRange("A2A_IDENTITY_TTL_SECONDS", GetInt("A2A_IDENTITY_TTL_SECONDS", 300), 30, 900),
 

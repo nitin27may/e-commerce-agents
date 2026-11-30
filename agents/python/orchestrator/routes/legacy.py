@@ -1457,7 +1457,7 @@ async def list_orders(
 
     where = " AND ".join(conditions)
     rows = await pool.fetch(
-        f"""SELECT o.id, o.status, o.total, o.shipping_carrier, o.tracking_number,
+        f"""SELECT o.id, o.order_number, o.status, o.total, o.shipping_carrier, o.tracking_number,
                    o.created_at, COUNT(oi.id) as item_count
             FROM orders o
             JOIN users u ON o.user_id = u.id
@@ -1477,6 +1477,7 @@ async def list_orders(
         "orders": [
             {
                 "id": str(r["id"]),
+                "order_number": r["order_number"],
                 "status": r["status"],
                 "total": float(r["total"]),
                 "carrier": r["shipping_carrier"],
@@ -1496,7 +1497,7 @@ async def get_order(order_id: str, user: dict = Depends(require_auth)):
     email = current_user_email.get()
 
     order = await pool.fetchrow(
-        """SELECT o.id, o.status, o.total, o.shipping_address, o.billing_address,
+        """SELECT o.id, o.order_number, o.status, o.total, o.shipping_address, o.billing_address,
                   o.shipping_carrier, o.tracking_number, o.coupon_code,
                   o.discount_amount, o.created_at
            FROM orders o
@@ -1532,6 +1533,7 @@ async def get_order(order_id: str, user: dict = Depends(require_auth)):
 
     return {
         "id": str(order["id"]),
+        "order_number": order["order_number"],
         "status": order["status"],
         "total": float(order["total"]),
         "shipping_address": json.loads(order["shipping_address"])
@@ -1592,7 +1594,7 @@ async def cancel_order(order_id: str, body: CancelOrderRequest, user: dict = Dep
     email = current_user_email.get()
 
     order = await pool.fetchrow(
-        """SELECT o.id, o.status, o.total
+        """SELECT o.id, o.order_number, o.status, o.total
            FROM orders o
            JOIN users u ON o.user_id = u.id
            WHERE o.id = $1 AND u.email = $2""",
@@ -1626,6 +1628,7 @@ async def cancel_order(order_id: str, body: CancelOrderRequest, user: dict = Dep
 
     return {
         "order_id": str(order["id"]),
+        "order_number": order["order_number"],
         "status": "cancelled",
         "refund_amount": float(order["total"]),
     }
@@ -1638,7 +1641,7 @@ async def return_order(order_id: str, body: ReturnOrderRequest, user: dict = Dep
     email = current_user_email.get()
 
     order = await pool.fetchrow(
-        """SELECT o.id, o.status, o.total, o.user_id
+        """SELECT o.id, o.order_number, o.status, o.total, o.user_id
            FROM orders o
            JOIN users u ON o.user_id = u.id
            WHERE o.id = $1 AND u.email = $2""",
@@ -1692,6 +1695,7 @@ async def return_order(order_id: str, body: ReturnOrderRequest, user: dict = Dep
     return {
         "return_id": str(ret["id"]),
         "order_id": str(order["id"]),
+        "order_number": order["order_number"],
         "status": "requested",
         "return_label_url": return_label_url,
         "refund_amount": float(order["total"]),
@@ -2380,7 +2384,7 @@ async def _do_checkout(user_id: str, body: CheckoutRequest) -> dict:
                 """INSERT INTO orders (user_id, status, total, shipping_address, billing_address,
                                        shipping_carrier, tracking_number, coupon_code, discount_amount)
                    VALUES ($1, 'placed', $2, $3::jsonb, $4::jsonb, $5, $6, $7, $8)
-                   RETURNING id""",
+                   RETURNING id, order_number""",
                 user_id,
                 total,
                 shipping_address,
@@ -2391,6 +2395,7 @@ async def _do_checkout(user_id: str, body: CheckoutRequest) -> dict:
                 total_discount,
             )
             order_id = str(order["id"])
+            order_number = order["order_number"]
 
             # 13. Insert order items
             for item in items:
@@ -2454,6 +2459,7 @@ async def _do_checkout(user_id: str, body: CheckoutRequest) -> dict:
 
     return {
         "order_id": order_id,
+        "order_number": order_number,
         "total": total,
         "item_count": len(items),
         "status": "placed",
@@ -2652,7 +2658,7 @@ async def list_seller_orders(
 
     where = " AND ".join(conditions)
     rows = await pool.fetch(
-        f"""SELECT DISTINCT o.id, o.status, o.total, o.created_at,
+        f"""SELECT DISTINCT o.id, o.order_number, o.status, o.total, o.created_at,
                    buyer.name as buyer_name, buyer.email as buyer_email,
                    COUNT(oi.id) as item_count
             FROM orders o
@@ -2660,7 +2666,7 @@ async def list_seller_orders(
             JOIN products p ON oi.product_id = p.id
             JOIN users buyer ON o.user_id = buyer.id
             WHERE {where}
-            GROUP BY o.id, o.status, o.total, o.created_at, buyer.name, buyer.email
+            GROUP BY o.id, o.order_number, o.status, o.total, o.created_at, buyer.name, buyer.email
             ORDER BY o.created_at DESC
             LIMIT {safe_limit} OFFSET {safe_offset}""",
         *args,
@@ -2678,6 +2684,7 @@ async def list_seller_orders(
         "orders": [
             {
                 "id": str(r["id"]),
+                "order_number": r["order_number"],
                 "status": r["status"],
                 "total": float(r["total"]),
                 "date": r["created_at"].isoformat(),

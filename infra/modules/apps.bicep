@@ -49,9 +49,9 @@ param chatModelName string
 param openAiApiVersion string
 @allowed(['key', 'identity'])
 param openAiAuth string = 'key'
-@description('Wire the A2A user context: both (headers and signed token, default) or token (signed token only; needs a distinct A2A_IDENTITY_KEY, which preprovision generates).')
+@description('Wire the A2A user context: token (signed token only, default; needs a distinct A2A_IDENTITY_KEY, which preprovision generates) or both (headers and signed token; refused at startup outside development).')
 @allowed(['both', 'token'])
-param a2aIdentity string = 'both'
+param a2aIdentity string = 'token'
 @description('Redis comes from Azure Managed Redis (a Key Vault secret) instead of the redis container app.')
 param managedRedis bool = false
 
@@ -72,7 +72,7 @@ param allowedIpRanges array = []
 
 param deployAuthServer bool = false
 param deployMcp bool = false
-@description('Mount a2a-identity-key, oauth-seed-key and auth-signing-key-encryption-key. False (small) when the auth server is off and the A2A key is the agent secret: those three are not in Key Vault then.')
+@description('Mount oauth-seed-key and auth-signing-key-encryption-key. False (small) when the auth server is off: those two are not in Key Vault then. a2a-identity-key is always mounted.')
 param includeAuthSecrets bool = true
 
 var identityOf = toObject(appIdentities, i => i.app)
@@ -148,10 +148,11 @@ var backendSecretEnvCore = concat(
     { env: 'DATABASE_URL', secret: 'database-url' }
     { env: 'JWT_SECRET', secret: 'jwt-secret' }
     { env: 'AGENT_SHARED_SECRET', secret: 'agent-shared-secret' }
+    // Always mounted: token mode is the default, and production refuses to start without a distinct key.
+    { env: 'A2A_IDENTITY_KEY', secret: 'a2a-identity-key' }
   ],
   includeAuthSecrets
     ? [
-        { env: 'A2A_IDENTITY_KEY', secret: 'a2a-identity-key' }
         { env: 'OAUTH_SEED_KEY', secret: 'oauth-seed-key' }
         { env: 'AUTH_SIGNING_KEY_ENCRYPTION_KEY', secret: 'auth-signing-key-encryption-key' }
       ]

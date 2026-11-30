@@ -68,7 +68,7 @@ async def get_purchase_history(
     pool = get_pool()
     async with pool.acquire() as conn:
         orders = await conn.fetch(
-            """SELECT o.id, o.status, o.total, o.created_at,
+            """SELECT o.id, o.order_number, o.status, o.total, o.created_at,
                       array_agg(DISTINCT p.category) as categories,
                       array_agg(p.name) as product_names
                FROM orders o
@@ -76,7 +76,7 @@ async def get_purchase_history(
                JOIN order_items oi ON oi.order_id = o.id
                JOIN products p ON oi.product_id = p.id
                WHERE u.email = $1
-               GROUP BY o.id, o.status, o.total, o.created_at
+               GROUP BY o.id, o.order_number, o.status, o.total, o.created_at
                ORDER BY o.created_at DESC
                LIMIT $2""",
             email,
@@ -85,6 +85,7 @@ async def get_purchase_history(
         return [
             {
                 "order_id": str(o["id"]),
+                "order_number": o["order_number"],
                 "status": o["status"],
                 "total": float(o["total"]),
                 "date": o["created_at"].isoformat(),

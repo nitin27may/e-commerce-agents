@@ -236,7 +236,7 @@ public sealed class InventoryTools(DatabasePool pool, AgentSettings settings)
 
         await using var conn = await _pool.OpenAsync();
         var order = await conn.QueryFirstOrDefaultAsync(
-            @"SELECT o.id, o.status, o.tracking_number, o.shipping_carrier,
+            @"SELECT o.id, o.order_number, o.status, o.tracking_number, o.shipping_carrier,
                      o.shipping_address, o.created_at
               FROM orders o
               JOIN users u ON o.user_id = u.id
@@ -254,6 +254,7 @@ public sealed class InventoryTools(DatabasePool pool, AgentSettings settings)
             return new TrackingStatusResult(
                 Error: null,
                 OrderId: ((Guid)order.id).ToString(),
+                OrderNumber: (string)order.order_number,
                 Status: status,
                 TrackingNumber: null,
                 ShippingCarrier: null,
@@ -283,6 +284,7 @@ public sealed class InventoryTools(DatabasePool pool, AgentSettings settings)
         return new TrackingStatusResult(
             Error: null,
             OrderId: ((Guid)order.id).ToString(),
+            OrderNumber: (string)order.order_number,
             Status: status,
             TrackingNumber: (string?)order.tracking_number,
             ShippingCarrier: (string?)order.shipping_carrier,
@@ -575,6 +577,7 @@ public sealed record TrackingEvent(string Status, string? Notes, string? Locatio
 public sealed record TrackingStatusResult(
     string? Error,
     string OrderId,
+    string? OrderNumber,
     string? Status,
     string? TrackingNumber,
     string? ShippingCarrier,
@@ -584,7 +587,7 @@ public sealed record TrackingStatusResult(
 )
 {
     public static TrackingStatusResult Failure(string error) =>
-        new(error, "", null, null, null, null, null, null);
+        new(error, "", null, null, null, null, null, null, null);
 }
 
 public sealed record PlanItem(

@@ -34,6 +34,7 @@ public sealed class AgentAuthMiddlewareSharedSecretTests
             JwtSecret = new string('j', 48),
             Environment = "test",
             AuthMode = "local",
+            A2aIdentity = "both", // these tests forward plain X-User-* headers; the product default is token
         };
 
     private static TestServer BuildServer(AgentSettings settings, bool isOrchestrator)

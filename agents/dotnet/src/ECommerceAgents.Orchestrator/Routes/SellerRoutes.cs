@@ -109,7 +109,7 @@ public static class SellerRoutes
 
         await using var conn = await pool.OpenAsync();
         var rows = (await conn.QueryAsync(
-            @"SELECT o.id, o.status, o.total, o.created_at,
+            @"SELECT o.id, o.order_number, o.status, o.total, o.created_at,
                      buyer.name AS buyer_name, buyer.email AS buyer_email,
                      COUNT(oi.id) AS item_count
               FROM orders o
@@ -118,13 +118,14 @@ public static class SellerRoutes
               JOIN users buyer ON o.user_id = buyer.id
               WHERE p.seller_id = @u
                 AND (@status::text IS NULL OR o.status = @status)
-              GROUP BY o.id, o.status, o.total, o.created_at, buyer.name, buyer.email
+              GROUP BY o.id, o.order_number, o.status, o.total, o.created_at, buyer.name, buyer.email
               ORDER BY o.created_at DESC
               LIMIT @limit OFFSET @offset",
             new { u = userId, status, limit = clampedLimit, offset = clampedOffset }
         )).Select(r => new
         {
             id = ((Guid)r.id).ToString(),
+            order_number = (string)r.order_number,
             status = (string)r.status,
             total = (decimal)r.total,
             date = ((DateTime)r.created_at).ToString("o"),

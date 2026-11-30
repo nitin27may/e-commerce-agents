@@ -8,8 +8,9 @@ then MAF's approval gate runs (confirm).
 
 Identity is read from the ``current_user_role`` ContextVar (set by the auth
 middleware / route deps) — never passed as a function argument, per repo
-convention. ``admin`` is always allowed (superuser). Gated by
-``GUARDRAILS_ENABLED`` so it can be disabled without a redeploy.
+convention. ``admin`` is always allowed (superuser). Not gated by
+``GUARDRAILS_ENABLED``: that flag switches the guardrail layers (injection detection, output sanitization), and turning
+it off to debug a false positive must not also let a customer call a seller tool. Authorization is always on.
 
 Two forms are provided:
 
@@ -26,7 +27,6 @@ import logging
 from collections.abc import Awaitable, Callable
 from typing import Any, TypeVar
 
-from shared.config import settings
 from shared.context import current_user_role
 from shared.log_safe import log_safe
 
@@ -84,8 +84,6 @@ def ensure_role(*roles: str, tool: str = "tool") -> dict[str, Any] | None:
         if denied:
             return denied
     """
-    if not settings.GUARDRAILS_ENABLED:
-        return None
     allowed = {r.lower() for r in roles} | _ALWAYS_ALLOWED
     role = (current_user_role.get() or "").lower()
     if role in allowed:
@@ -109,10 +107,9 @@ def requires_role(*roles: str) -> Callable[[F], F]:
     def decorator(fn: F) -> F:
         @functools.wraps(fn)
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
-            if settings.GUARDRAILS_ENABLED:
-                role = (current_user_role.get() or "").lower()
-                if role not in allowed:
-                    return _denial(allowed, getattr(fn, "__name__", "tool"), role)
+            role = (current_user_role.get() or "").lower()
+            if role not in allowed:
+                return _denial(allowed, getattr(fn, "__name__", "tool"), role)
             return await fn(*args, **kwargs)
 
         setattr(wrapper, REQUIRED_ROLES_ATTR, frozenset(allowed))

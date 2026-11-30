@@ -36,18 +36,14 @@ public static class RoleGuard
 
     /// <summary>
     /// Returns <see langword="null"/> when the current user's role is one of
-    /// <paramref name="roles"/> (or "admin", always allowed) or when
-    /// <see cref="AgentSettings.GuardrailsEnabled"/> is off. Otherwise
+    /// <paramref name="roles"/> (or "admin", always allowed). Not gated by
+    /// <see cref="AgentSettings.GuardrailsEnabled"/>: authorization stays on when the guardrail layers are off. Otherwise
     /// returns a human-readable denial message — designed to be handed
     /// straight to a tool result's existing <c>Failure(string)</c> factory.
     /// </summary>
     public static string? Ensure(AgentSettings settings, params string[] roles)
     {
-        if (!settings.GuardrailsEnabled)
-        {
-            return null;
-        }
-
+        _ = settings; // kept for the call sites; authorization no longer reads GuardrailsEnabled
         var allowed = new HashSet<string>(roles, StringComparer.OrdinalIgnoreCase) { AlwaysAllowedRole };
         var role = RequestContext.CurrentUserRole;
         if (allowed.Contains(role))

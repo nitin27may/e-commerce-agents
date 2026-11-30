@@ -308,13 +308,14 @@ public sealed class ParkPrecheckTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task GuardrailsOff_SkipsTheRoleLayerOnly()
+    public async Task GuardrailsOff_StillRefusesARoleTheToolExcludes()
     {
+        // GUARDRAILS_ENABLED switches the guardrail layers, not authorization: a customer still cannot backorder.
         var product = await ProductAsync(stock: 0);
         var settings = new AgentSettings { DatabaseUrl = _pg.ConnectionString, HitlEnabled = true, GuardrailsEnabled = false, CustomerConfirmationEnabled = false };
         var gate = new HitlGate(_pool, settings);
 
-        Parked(await gate.TryGateAsync("place_backorder", "inventory-fulfillment", new { productId = product.ToString(), quantity = 2 }, SellerAdmin));
+        Refused(await gate.TryGateAsync("place_backorder", "inventory-fulfillment", new { productId = product.ToString(), quantity = 2 }, SellerAdmin));
     }
 
     // ───────────────────────── idempotency, fail-closed ─────────────────────────

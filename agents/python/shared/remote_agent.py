@@ -125,9 +125,15 @@ class RemoteSpecialistChatClient(BaseChatClient):
 
     @staticmethod
     def _prompt_from_messages(messages) -> str:
-        """Flatten MAF ``Message`` list into a single A2A prompt string."""
+        """Flatten MAF ``Message`` list into a single A2A prompt string.
+
+        Messages marked ``from_history`` (earlier turns the handoff mode gives its triage agent) are skipped: the
+        specialist rebuilds the conversation from the session, and sending them too would repeat every turn.
+        """
         parts: list[str] = []
         for msg in messages or []:
+            if (getattr(msg, "additional_properties", None) or {}).get("from_history"):
+                continue
             text = getattr(msg, "text", None)
             if text:
                 parts.append(str(text))

@@ -43,7 +43,7 @@
     "orchestratorMemory": "1Gi"
   },
   "openAiAuth": "identity",
-  "a2aIdentity": "both",
+  "a2aIdentity": "token",
   "imageSource": "ghcr",
   "network": {
     "enabled": false,

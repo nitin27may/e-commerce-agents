@@ -120,7 +120,7 @@ class RecentOrdersProvider(ContextProvider):
 
         async with pool.acquire() as conn:
             rows = await conn.fetch(
-                """SELECT o.id, o.status, o.total, o.created_at
+                """SELECT o.id, o.order_number, o.status, o.total, o.created_at
                    FROM orders o
                    JOIN users u ON o.user_id = u.id
                    WHERE u.email = $1
@@ -135,6 +135,7 @@ class RecentOrdersProvider(ContextProvider):
         orders = [
             {
                 "id": str(row["id"]),
+                "order_number": row["order_number"],
                 "status": row["status"],
                 "total": float(row["total"]),
                 "created_at": row["created_at"],
@@ -147,7 +148,10 @@ class RecentOrdersProvider(ContextProvider):
             lines = [f"Recent orders ({len(orders)}):"]
             for order in orders:
                 date = order["created_at"].strftime("%Y-%m-%d")
-                lines.append(f"  - order_id={order['id']} | {order['status']} | ${order['total']:.2f} | {date}")
+                lines.append(
+                    f"  - {order['order_number']} (order_id={order['id']}) | {order['status']} | "
+                    f"${order['total']:.2f} | {date}"
+                )
             lines.append(RECENT_ORDERS_NOTE)
             context.extend_instructions("recent-orders", "\n".join(lines))
 

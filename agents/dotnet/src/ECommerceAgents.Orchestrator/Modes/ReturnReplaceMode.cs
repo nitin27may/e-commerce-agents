@@ -6,7 +6,6 @@ using ECommerceAgents.Shared.Orchestration;
 using ECommerceAgents.Shared.Policy;
 using ECommerceAgents.Shared.Workflows;
 using Microsoft.Agents.AI.Workflows;
-using System.Text.RegularExpressions;
 
 namespace ECommerceAgents.Orchestrator.Modes;
 
@@ -24,7 +23,7 @@ namespace ECommerceAgents.Orchestrator.Modes;
 /// rather than guessing is deliberate: a return is destructive, and picking
 /// an arbitrary matching order would be the worst possible kind of helpful.
 /// </remarks>
-public sealed partial class ReturnReplaceMode(DatabasePool pool, AgentSettings settings, CheckpointManager checkpoints) : IOrchestrationMode, IResumableMode
+public sealed class ReturnReplaceMode(DatabasePool pool, AgentSettings settings, CheckpointManager checkpoints) : IOrchestrationMode, IResumableMode
 {
     private readonly DatabasePool _pool = pool;
     private readonly CheckpointManager _checkpoints = checkpoints;
@@ -57,9 +56,6 @@ public sealed partial class ReturnReplaceMode(DatabasePool pool, AgentSettings s
             search_replacements --> apply_discount[Apply loyalty discount]
             apply_discount --> finalize[Finalize]
         """;
-
-    [GeneratedRegex(@"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")]
-    private static partial Regex UuidPattern();
 
     /// <summary>
     /// The approval policy, read from the SAME <c>config/policies/approvals.yaml</c> as Python. When the file
@@ -165,7 +161,7 @@ public sealed partial class ReturnReplaceMode(DatabasePool pool, AgentSettings s
             return new ModeRunResult("You'll need to sign in before I can start a return.", ["orchestrator"], 0, NoLlmCalls: true);
         }
 
-        var order = await ResolveOrderAsync(message, email, ct);
+        var order = await ResolveOrderAsync(message, ctx.History, email);
         if (order is null)
         {
             return new ModeRunResult(
@@ -205,12 +201,19 @@ public sealed partial class ReturnReplaceMode(DatabasePool pool, AgentSettings s
         );
     }
 
-    private async Task<(string Id, decimal Total)?> ResolveOrderAsync(string message, string email, CancellationToken ct)
+    /// <summary>
+    /// The order to return: an id or EC- number in the message; else one from the earlier turns, newest first (so
+    /// "return it" means the order just discussed); else the caller's latest order. Every lookup is scoped to the caller.
+    /// </summary>
+    private async Task<(string Id, decimal Total)?> ResolveOrderAsync(
+        string message, IReadOnlyList<HistoryEntry> history, string email)
     {
         await using var conn = await _pool.OpenAsync();
 
-        var literal = UuidPattern().Match(message);
-        if (literal.Success && Guid.TryParse(literal.Value, out var explicitId))
+        var reference = await WorkflowRefs.ResolveOrderRefAsync(
+            message, history, number => OrderIdForNumberAsync(conn, number, email));
+
+        if (reference is not null && Guid.TryParse(reference, out var explicitId))
         {
             // Scoped by email even for an explicit id, so a guessed order id
             // can't pull another user's total into the gate decision.
@@ -229,6 +232,26 @@ public sealed partial class ReturnReplaceMode(DatabasePool pool, AgentSettings s
             new { email }
         );
         return recent is null ? null : (((Guid)recent.id).ToString(), (decimal)recent.total);
+    }
+
+    /// <summary>
+    /// The caller's own order with this EC- number (migration 0021), or null. Scoped to the caller, so another customer's
+    /// number resolves to nothing rather than to their order.
+    /// </summary>
+    public static async Task<string?> OrderIdForNumberAsync(DatabasePool pool, string number, string email)
+    {
+        await using var conn = await pool.OpenAsync();
+        return await OrderIdForNumberAsync(conn, number, email);
+    }
+
+    private static async Task<string?> OrderIdForNumberAsync(System.Data.Common.DbConnection conn, string number, string email)
+    {
+        var id = await conn.ExecuteScalarAsync<Guid?>(
+            @"SELECT o.id FROM orders o JOIN users u ON u.id = o.user_id
+               WHERE o.order_number = upper(@number) AND lower(u.email) = lower(@email)",
+            new { number, email }
+        );
+        return id?.ToString();
     }
 
     private static string Summarise(WorkflowState state)

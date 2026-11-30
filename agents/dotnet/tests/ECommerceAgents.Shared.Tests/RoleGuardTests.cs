@@ -53,10 +53,11 @@ public sealed class RoleGuardTests : IDisposable
     }
 
     [Fact]
-    public void Ensure_DisabledBypasses()
+    public void Ensure_StillDeniesWithGuardrailsOff()
     {
+        // GUARDRAILS_ENABLED switches the guardrail layers, not authorization.
         RequestContext.CurrentUserRole = "customer";
-        RoleGuard.Ensure(new AgentSettings { GuardrailsEnabled = false }, "seller", "admin").Should().BeNull();
+        RoleGuard.Ensure(new AgentSettings { GuardrailsEnabled = false }, "seller", "admin").Should().NotBeNull();
     }
 
     [Fact]

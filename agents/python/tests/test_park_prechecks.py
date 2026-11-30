@@ -158,6 +158,11 @@ def _refused(text: str, *needles: str) -> None:
 # ─────────────────────────── cancel_order ────────────────────────────────────
 
 
+async def _number(pool: asyncpg.Pool, order_id: str) -> str:
+    """The order number the customer reads (migration 0021): the sentences name it instead of the UUID."""
+    return await pool.fetchval("SELECT order_number FROM orders WHERE id = $1", order_id)
+
+
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_cancel_a_shipped_order_is_refused_and_creates_no_row(db: asyncpg.Pool) -> None:
@@ -172,7 +177,7 @@ async def test_cancel_a_shipped_order_is_refused_and_creates_no_row(db: asyncpg.
 async def test_cancel_a_placed_order_still_parks_exactly_one_row(db: asyncpg.Pool) -> None:
     order_id = await _order(db, CUSTOMER, "placed")
     text = await _ask("cancel_order", {"order_id": order_id, "reason": "changed my mind"})
-    assert text.startswith("I have asked a team member to approve cancelling order " + order_id)
+    assert text.startswith("I have asked a team member to approve cancelling order " + await _number(db, order_id))
     assert await _rows(db) == (1, 1)
 
 
@@ -230,7 +235,7 @@ async def test_initiate_return_prechecks(db: asyncpg.Pool) -> None:
 
     ok = await _order(db, CUSTOMER, "delivered", delivered_days_ago=3)
     text = await _ask("initiate_return", {"order_id": ok, "reason": "x"})
-    assert text.startswith("I have asked a team member to approve starting a return for order " + ok)
+    assert text.startswith("I have asked a team member to approve starting a return for order " + await _number(db, ok))
     assert await _rows(db) == (1, 1)
 
 

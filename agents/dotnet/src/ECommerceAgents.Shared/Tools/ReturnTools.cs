@@ -60,7 +60,7 @@ public sealed class ReturnTools(DatabasePool pool, AgentSettings settings, Idemp
         await using var conn = await _pool.OpenAsync();
 
         var order = await conn.QueryFirstOrDefaultAsync(
-            @"SELECT o.id, o.status, o.total
+            @"SELECT o.id, o.order_number, o.status, o.total
               FROM orders o JOIN users u ON o.user_id = u.id
               WHERE o.id = @id AND u.email = @email",
             new { id, email }
@@ -71,12 +71,14 @@ public sealed class ReturnTools(DatabasePool pool, AgentSettings settings, Idemp
         }
 
         var status = (string)order.status;
+        var orderNumber = (string)order.order_number;
         if (GateRules.ReturnStatusBlocker(status) is not null)
         {
             return new
             {
                 eligible = false,
                 order_id = orderId,
+                order_number = orderNumber,
                 status,
                 reason = $"Order must be in 'delivered' status to initiate a return. Current status: {status}.",
             };
@@ -91,6 +93,7 @@ public sealed class ReturnTools(DatabasePool pool, AgentSettings settings, Idemp
             {
                 eligible = false,
                 order_id = orderId,
+                order_number = orderNumber,
                 reason = $"A return already exists for this order (status: {(string)existing.status}).",
                 return_id = ((Guid)existing.id).ToString(),
             };
@@ -113,6 +116,7 @@ public sealed class ReturnTools(DatabasePool pool, AgentSettings settings, Idemp
                 {
                     eligible = false,
                     order_id = orderId,
+                    order_number = orderNumber,
                     reason = $"Return window expired. Order was delivered {daysSince} days ago ({ReturnWindowDays}-day limit).",
                     delivered_at = delivered.ToString("o"),
                 };
@@ -124,6 +128,7 @@ public sealed class ReturnTools(DatabasePool pool, AgentSettings settings, Idemp
         {
             eligible = true,
             order_id = orderId,
+            order_number = orderNumber,
             total = (decimal)order.total,
             days_remaining = daysRemaining,
             message = $"Order is eligible for return. {daysRemaining} days remaining in the return window.",
@@ -203,11 +208,15 @@ public sealed class ReturnTools(DatabasePool pool, AgentSettings settings, Idemp
         var refundAmount = await conn.ExecuteScalarAsync<decimal>(
             "SELECT refund_amount FROM returns WHERE id = @rid", new { rid = returnId.Value }
         );
+        var orderNumber = await conn.ExecuteScalarAsync<string?>(
+            "SELECT order_number FROM orders WHERE id = @id", new { id }
+        );
 
         return new
         {
             return_id = returnId.Value.ToString(),
             order_id = orderId,
+            order_number = orderNumber,
             status = "requested",
             refund_method = refundMethod,
             refund_amount = refundAmount,

@@ -35,6 +35,7 @@ public sealed class A2AClientTransportTests
         JwtSecret = new string('j', 48),
         Environment = "test",
         A2aTransport = transport,
+        A2aIdentity = "both", // the scripted specialist reads forwarded X-User-* headers; the product default is token
     };
 
     private static OrchestratorClient Client(HttpMessageHandler handler, string transport = "a2a")

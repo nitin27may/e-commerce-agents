@@ -37,7 +37,7 @@
 #   Playwright run against it (e2e/orchestration-parity.spec.ts) needs a live model key: C-6's recordings are
 #   Python's request hashes and cannot serve a .NET specialist. A keyless mixed run needs its own recordings
 #   per stack combination.
-# - Both stacks default to A2A_IDENTITY=both and share AGENT_SHARED_SECRET (the token key falls back to it), so
+# - Both stacks default to A2A_IDENTITY=token and share AGENT_SHARED_SECRET (the token key falls back to it), so
 #   the signed user-context token works across the two with no extra configuration.
 # - It publishes the same host ports as the stacks it is layered on, so it cannot run beside either.
 # ============================================================

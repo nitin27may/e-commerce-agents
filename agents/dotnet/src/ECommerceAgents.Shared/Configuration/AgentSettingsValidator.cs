@@ -48,10 +48,24 @@ public static class AgentSettingsValidator
         // `token` mode only protects against a caller holding just X-Agent-Secret when the signing key is a different
         // secret; with no key (it falls back to the shared secret) or the same value, holding the secret is holding the
         // key. Names the variables, never a value.
+        // Outside development both are refused at startup: headers (or both) let any holder of the shared secret send
+        // x-user-role: admin, and a key that is not distinct lets the same holder mint tokens. Mirrors Python's settings.
         var identityKey = (settings.A2aIdentityKey ?? string.Empty).Trim();
+        if (isProd && !string.Equals(settings.A2aIdentity, "token", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"A2A_IDENTITY={settings.A2aIdentity} trusts plain identity headers between agents; outside development "
+                + "it must be token, with A2A_IDENTITY_KEY set to a secret different from AGENT_SHARED_SECRET");
+        }
         if (string.Equals(settings.A2aIdentity, "token", StringComparison.Ordinal)
             && (identityKey.Length == 0 || string.Equals(identityKey, (settings.AgentSharedSecret ?? string.Empty).Trim(), StringComparison.Ordinal)))
         {
+            if (isProd)
+            {
+                throw new InvalidOperationException(
+                    "A2A_IDENTITY_KEY must be set, and differ from AGENT_SHARED_SECRET, outside development: "
+                    + "otherwise a caller holding only the shared secret can mint user-context tokens");
+            }
             logger.LogWarning(
                 "settings.a2a_identity_key_not_distinct mode=token reason={Reason}: a caller holding only AGENT_SHARED_SECRET "
                 + "can still mint user-context tokens; set A2A_IDENTITY_KEY to a different secret",

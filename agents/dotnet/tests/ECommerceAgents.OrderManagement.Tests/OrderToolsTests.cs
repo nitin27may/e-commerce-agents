@@ -118,6 +118,45 @@ public sealed class OrderToolsTests : IAsyncLifetime
         rows.Should().BeEmpty();
     }
 
+    // ─────────────────────── order numbers (migration 0021) ───────────────────────
+
+    private const string OrderNumberPattern = "^EC-[0-9A-HJKMNP-TV-Z]{8}$";
+
+    private async Task<string> StoredOrderNumberAsync(Guid orderId)
+    {
+        await using var conn = await _pool.OpenAsync();
+        return await conn.ExecuteScalarAsync<string>("SELECT order_number FROM orders WHERE id = @id", new { id = orderId })
+            ?? throw new InvalidOperationException("order has no order_number");
+    }
+
+    [Fact]
+    public async Task EveryOrderPayload_CarriesTheOrderNumberNextToTheId()
+    {
+        EnsureUserScope();
+        var orderId = await GetFirstOrderIdByStatus("delivered");
+        var number = await StoredOrderNumberAsync(orderId);
+        number.Should().MatchRegex(OrderNumberPattern);
+
+        (await _tools.GetUserOrders(status: "delivered")).Should().OnlyContain(o => o.OrderNumber == number);
+        (await _tools.GetOrderDetails(orderId.ToString())).Should().BeOfType<OrderDetails>()
+            .Which.OrderNumber.Should().Be(number);
+        (await _tools.GetOrderTracking(orderId.ToString())).Should().BeOfType<OrderTracking>()
+            .Which.OrderNumber.Should().Be(number);
+    }
+
+    [Fact]
+    public async Task CancelOrder_ResultCarriesTheOrderNumber()
+    {
+        EnsureUserScope();
+        var orderId = await GetFirstOrderIdByStatus("placed");
+        var number = await StoredOrderNumberAsync(orderId);
+
+        var result = await _tools.CancelOrder(orderId.ToString(), "ordered the wrong size");
+
+        result.OrderId.Should().Be(orderId.ToString());
+        result.OrderNumber.Should().Be(number);
+    }
+
     // ─────────────────────── grounding ledger ───────────────────────
 
     /// <summary>The ledger over the tools' own return values (records, camel or Pascal keys and all), not hand-written JSON.</summary>

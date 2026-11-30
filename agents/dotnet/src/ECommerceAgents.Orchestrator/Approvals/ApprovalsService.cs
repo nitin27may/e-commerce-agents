@@ -146,7 +146,11 @@ public sealed class ApprovalsService(
         if (approval.Source == "tool")
         {
             var row = await conn.QueryFirstOrDefaultAsync(
-                "SELECT tool_name, tool_input, status, agent_name FROM tool_approval_requests WHERE id = @reference", new { reference });
+                // order_number: the reviewer reads the order the way the customer does (migration 0021).
+                @"SELECT r.tool_name, r.tool_input, r.status, r.agent_name, o.order_number
+                    FROM tool_approval_requests r
+                    LEFT JOIN orders o ON o.id::text = r.tool_input->>'order_id'
+                   WHERE r.id = @reference", new { reference });
             if (row is not null)
             {
                 return new Dictionary<string, object?>
@@ -155,6 +159,7 @@ public sealed class ApprovalsService(
                     ["agent_name"] = (string?)row.agent_name,
                     ["status"] = (string)row.status,
                     ["tool_input"] = ParseJson((object?)row.tool_input) ?? EmptyObject(),
+                    ["order_number"] = (string?)row.order_number,
                 };
             }
         }
