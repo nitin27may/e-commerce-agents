@@ -99,7 +99,9 @@ async def test_blocking_run_parks_the_call_and_answers_in_words(pool: asyncpg.Po
     text = await _run_agent_native(_agent("cancel_order", executed), "Cancel my order")
 
     assert executed == []  # the tool never ran
-    assert "approve cancelling order " + ORDER_ID in text
+    # The sentence names the order by its number (migration 0021), not the UUID.
+    number = await pool.fetchval("SELECT order_number FROM orders WHERE id = $1", ORDER_ID)
+    assert "approve cancelling order " + number in text and ORDER_ID not in text
     rows = await _rows(pool)
     assert len(rows) == 1
     row = rows[0]

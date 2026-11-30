@@ -37,6 +37,7 @@ def _prepare_env(monkeypatch: pytest.MonkeyPatch, *, environment: str, **secrets
 
 _STRONG_SECRET = "x" * 48  # 48 bytes, well above the 32-byte floor
 _STRONG_SECOND = "y" * 48
+_STRONG_THIRD = "z" * 48  # a distinct A2A identity key: production requires one
 
 
 def test_production_rejects_default_jwt_secret(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -76,6 +77,8 @@ def test_production_accepts_strong_secrets(monkeypatch: pytest.MonkeyPatch) -> N
         environment="production",
         JWT_SECRET=_STRONG_SECRET,
         AGENT_SHARED_SECRET=_STRONG_SECOND,
+        A2A_IDENTITY="token",  # what every deployment runs; the suite pins both for its header-driven tests
+        A2A_IDENTITY_KEY=_STRONG_THIRD,
     )
     settings = config_mod.Settings(_env_file=None)  # type: ignore[call-arg]
     assert settings.JWT_SECRET == _STRONG_SECRET
@@ -129,9 +132,10 @@ def test_production_rejects_compose_jwt_placeholder(monkeypatch: pytest.MonkeyPa
 def test_token_mode_without_a_distinct_key_warns_and_never_logs_it(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, mode: str, key: str, warns: bool
 ) -> None:
+    # Development: a weak identity setting only warns. Production refuses it (test_a2a_identity_defaults.py).
     config_mod = _prepare_env(
         monkeypatch,
-        environment="production",
+        environment="development",
         JWT_SECRET="j" * 48,
         AGENT_SHARED_SECRET=_STRONG_SECRET,
         A2A_IDENTITY=mode,
