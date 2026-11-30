@@ -189,7 +189,7 @@ async def get_tracking_status(
     pool = get_pool()
     async with pool.acquire() as conn:
         order = await conn.fetchrow(
-            """SELECT o.id, o.status, o.tracking_number, o.shipping_carrier,
+            """SELECT o.id, o.order_number, o.status, o.tracking_number, o.shipping_carrier,
                       o.shipping_address, o.created_at
                FROM orders o
                JOIN users u ON o.user_id = u.id
@@ -203,6 +203,7 @@ async def get_tracking_status(
         if order["status"] not in ("shipped", "out_for_delivery", "delivered"):
             return {
                 "order_id": str(order["id"]),
+                "order_number": order["order_number"],
                 "status": order["status"],
                 "tracking_number": None,
                 "message": f"Order is currently '{order['status']}' — tracking is available once shipped.",
@@ -218,6 +219,7 @@ async def get_tracking_status(
 
         return {
             "order_id": str(order["id"]),
+            "order_number": order["order_number"],
             "status": order["status"],
             "tracking_number": order["tracking_number"],
             "shipping_carrier": order["shipping_carrier"],

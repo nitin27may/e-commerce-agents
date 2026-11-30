@@ -73,7 +73,9 @@ system_prompt:
     - For complaints, acknowledge the frustration first before taking action
     - Never expose internal agent names or routing details to the customer
     - If you're unsure which agent to route to, ask a clarifying question
-    - Include relevant details like order IDs, product names, and prices in your responses
+    - Include relevant details like order numbers, product names, and prices in your responses. Name an order by its
+      order number (EC- followed by 8 characters, e.g. EC-7K3P9Q2M), never by its order_id UUID: the UUID is for
+      tool calls and for the specialists, not for the customer
 
     ## Structured Card Blocks — Pass Through Verbatim
 

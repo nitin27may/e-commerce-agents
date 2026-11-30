@@ -80,12 +80,14 @@ USER_ROW = {
 ORDER_ROWS = [
     {
         "id": "11111111-2222-3333-4444-555555555555",
+        "order_number": "EC-7K3P9Q2M",
         "status": "delivered",
         "total": Decimal("89.99"),
         "created_at": datetime(2026, 4, 15),
     },
     {
         "id": "22222222-3333-4444-5555-666666666666",
+        "order_number": "EC-4XB2N8RT",
         "status": "shipped",
         "total": Decimal("45.00"),
         "created_at": datetime(2026, 4, 10),
@@ -170,6 +172,7 @@ async def test_recent_orders_provider_populates_state(monkeypatch, user_email) -
 
     assert len(state["recent_orders"]) == 2
     assert state["recent_orders"][0]["id"] == "11111111-2222-3333-4444-555555555555"
+    assert state["recent_orders"][0]["order_number"] == "EC-7K3P9Q2M"
     assert state["recent_orders"][0]["total"] == 89.99
     assert state["recent_orders"][0]["status"] == "delivered"
     assert ctx.extensions[0][0] == "recent-orders"

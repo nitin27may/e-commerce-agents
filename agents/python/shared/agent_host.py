@@ -223,7 +223,9 @@ async def park_pending_approvals(
         logger.info(
             "hitl.parked tool=%s request_id=%s created=%s", log_safe(name), log_safe(request_id), log_safe(created)
         )
-        sentences.append(parked_reply(str(name), tool_input, request_id))
+        from shared.order_refs import display_input
+
+        sentences.append(parked_reply(str(name), await display_input(email, tool_input), request_id))
     return " ".join(dict.fromkeys(sentences))
 
 

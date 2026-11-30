@@ -50,14 +50,14 @@ async def get_user_orders(
 
     where = " AND ".join(conditions)
     sql = f"""
-        SELECT o.id, o.status, o.total, o.discount_amount, o.coupon_code,
+        SELECT o.id, o.order_number, o.status, o.total, o.discount_amount, o.coupon_code,
                o.shipping_carrier, o.tracking_number, o.created_at,
                COUNT(oi.id) as item_count
         FROM orders o
         JOIN users u ON o.user_id = u.id
         LEFT JOIN order_items oi ON oi.order_id = o.id
         WHERE {where}
-        GROUP BY o.id, o.status, o.total, o.discount_amount, o.coupon_code,
+        GROUP BY o.id, o.order_number, o.status, o.total, o.discount_amount, o.coupon_code,
                  o.shipping_carrier, o.tracking_number, o.created_at
         ORDER BY o.created_at DESC
         LIMIT {safe_limit}
@@ -68,6 +68,7 @@ async def get_user_orders(
         return [
             {
                 "order_id": str(r["id"]),
+                "order_number": r["order_number"],
                 "status": r["status"],
                 "total": float(r["total"]),
                 "discount_amount": float(r["discount_amount"]) if r["discount_amount"] else 0,
@@ -86,7 +87,9 @@ async def get_user_orders(
     description="Get full order details including line items, status history, and tracking info.",
 )
 async def get_order_details(
-    order_id: Annotated[str, Field(description="UUID of the order")],
+    order_id: Annotated[
+        str, Field(description="The order's order_id (the UUID from get_user_orders), not its EC- order number")
+    ],
 ) -> dict:
     email = current_user_email.get()
     if not email:
@@ -96,7 +99,7 @@ async def get_order_details(
     async with pool.acquire() as conn:
         # Fetch order with user ownership check
         order = await conn.fetchrow(
-            """SELECT o.id, o.status, o.total, o.shipping_address,
+            """SELECT o.id, o.order_number, o.status, o.total, o.shipping_address,
                       o.shipping_carrier, o.tracking_number,
                       o.coupon_code, o.discount_amount, o.created_at
                FROM orders o
@@ -133,6 +136,7 @@ async def get_order_details(
 
         return {
             "order_id": str(order["id"]),
+            "order_number": order["order_number"],
             "status": order["status"],
             "total": float(order["total"]),
             "discount_amount": float(order["discount_amount"]) if order["discount_amount"] else 0,
@@ -167,7 +171,9 @@ async def get_order_details(
 
 @tool(name="get_order_tracking", description="Get latest tracking status and location for an order.")
 async def get_order_tracking(
-    order_id: Annotated[str, Field(description="UUID of the order")],
+    order_id: Annotated[
+        str, Field(description="The order's order_id (the UUID from get_user_orders), not its EC- order number")
+    ],
 ) -> dict:
     email = current_user_email.get()
     if not email:
@@ -177,7 +183,7 @@ async def get_order_tracking(
     async with pool.acquire() as conn:
         # Verify ownership and get carrier info
         order = await conn.fetchrow(
-            """SELECT o.id, o.status, o.shipping_carrier, o.tracking_number
+            """SELECT o.id, o.order_number, o.status, o.shipping_carrier, o.tracking_number
                FROM orders o
                JOIN users u ON o.user_id = u.id
                WHERE o.id = $1 AND u.email = $2""",
@@ -190,6 +196,7 @@ async def get_order_tracking(
         if order["status"] in ("placed", "confirmed"):
             return {
                 "order_id": str(order["id"]),
+                "order_number": order["order_number"],
                 "status": order["status"],
                 "message": "Order has not shipped yet. No tracking information available.",
             }
@@ -215,6 +222,7 @@ async def get_order_tracking(
 
         return {
             "order_id": str(order["id"]),
+            "order_number": order["order_number"],
             "status": order["status"],
             "shipping_carrier": order["shipping_carrier"],
             "tracking_number": order["tracking_number"],
@@ -265,7 +273,7 @@ async def _precheck_modify_order(email: str, tool_input: dict) -> str | None:
 )
 @requires_role("customer", "seller", "admin")
 async def cancel_order(
-    order_id: Annotated[str, Field(description="UUID of the order to cancel")],
+    order_id: Annotated[str, Field(description="The order_id (UUID) of the order to cancel, not its EC- order number")],
     reason: Annotated[str, Field(description="Reason for cancellation")],
 ) -> dict:
     email = current_user_email.get()
@@ -287,7 +295,7 @@ async def cancel_order(
         # behind us instead of double-cancelling.
         async with conn.transaction():
             order = await conn.fetchrow(
-                """SELECT o.id, o.status, o.total
+                """SELECT o.id, o.order_number, o.status, o.total
                    FROM orders o
                    JOIN users u ON o.user_id = u.id
                    WHERE o.id = $1 AND u.email = $2
@@ -305,6 +313,7 @@ async def cancel_order(
                         "be cancelled."
                     ),
                     "order_id": str(order["id"]),
+                    "order_number": order["order_number"],
                     "current_status": order["status"],
                 }
 
@@ -321,6 +330,7 @@ async def cancel_order(
 
             return {
                 "order_id": str(order["id"]),
+                "order_number": order["order_number"],
                 "previous_status": order["status"],
                 "new_status": "cancelled",
                 "reason": reason,
@@ -339,7 +349,7 @@ async def cancel_order(
 )
 @requires_role("customer", "seller", "admin")
 async def modify_order(
-    order_id: Annotated[str, Field(description="UUID of the order to modify")],
+    order_id: Annotated[str, Field(description="The order_id (UUID) of the order to modify, not its EC- order number")],
     new_address: Annotated[
         dict, Field(description="New shipping address with keys: street, city, state, zip, country")
     ],
@@ -360,7 +370,7 @@ async def modify_order(
     async with pool.acquire() as conn:
         # Verify ownership and check status
         order = await conn.fetchrow(
-            """SELECT o.id, o.status, o.shipping_address
+            """SELECT o.id, o.order_number, o.status, o.shipping_address
                FROM orders o
                JOIN users u ON o.user_id = u.id
                WHERE o.id = $1 AND u.email = $2""",
@@ -377,6 +387,7 @@ async def modify_order(
                     "modified."
                 ),
                 "order_id": str(order["id"]),
+                "order_number": order["order_number"],
                 "current_status": order["status"],
             }
 
@@ -402,6 +413,7 @@ async def modify_order(
 
         return {
             "order_id": str(order["id"]),
+            "order_number": order["order_number"],
             "status": order["status"],
             "previous_address": old_address,
             "new_address": new_address,

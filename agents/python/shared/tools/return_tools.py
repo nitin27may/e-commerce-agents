@@ -41,7 +41,7 @@ async def check_return_eligibility(
     pool = get_pool()
     async with pool.acquire() as conn:
         order = await conn.fetchrow(
-            """SELECT o.id, o.status, o.total, o.created_at
+            """SELECT o.id, o.order_number, o.status, o.total, o.created_at
                FROM orders o
                JOIN users u ON o.user_id = u.id
                WHERE o.id = $1 AND u.email = $2""",
@@ -55,6 +55,7 @@ async def check_return_eligibility(
             return {
                 "eligible": False,
                 "order_id": str(order["id"]),
+                "order_number": order["order_number"],
                 "status": order["status"],
                 "reason": (
                     f"Order must be in 'delivered' status to initiate a return. Current status: {order['status']}."
@@ -70,6 +71,7 @@ async def check_return_eligibility(
             return {
                 "eligible": False,
                 "order_id": str(order["id"]),
+                "order_number": order["order_number"],
                 "reason": f"A return already exists for this order (status: {existing_return['status']}).",
                 "return_id": str(existing_return["id"]),
             }
@@ -88,6 +90,7 @@ async def check_return_eligibility(
                 return {
                     "eligible": False,
                     "order_id": str(order["id"]),
+                    "order_number": order["order_number"],
                     "reason": (
                         f"Return window expired. Order was delivered {days_since} days ago "
                         f"({RETURN_WINDOW_DAYS}-day limit)."
@@ -102,6 +105,7 @@ async def check_return_eligibility(
         return {
             "eligible": True,
             "order_id": str(order["id"]),
+            "order_number": order["order_number"],
             "total": float(order["total"]),
             "days_remaining": days_remaining,
             "message": f"Order is eligible for return. {days_remaining} days remaining in the return window.",
@@ -179,7 +183,7 @@ async def initiate_return(
         # and create one each.
         async with conn.transaction():
             order = await conn.fetchrow(
-                """SELECT o.id, o.user_id, o.status, o.total
+                """SELECT o.id, o.order_number, o.user_id, o.status, o.total
                    FROM orders o
                    JOIN users u ON o.user_id = u.id
                    WHERE o.id = $1 AND u.email = $2
@@ -238,6 +242,7 @@ async def initiate_return(
         return {
             "return_id": str(return_id),
             "order_id": str(order["id"]),
+            "order_number": order["order_number"],
             "status": "requested",
             "reason": reason,
             "refund_method": refund_method,

@@ -45,7 +45,7 @@ public static class OrderRoutes
 
         await using var conn = await pool.OpenAsync();
         var rows = (await conn.QueryAsync(
-            @"SELECT o.id, o.status, o.total, o.shipping_carrier, o.tracking_number,
+            @"SELECT o.id, o.order_number, o.status, o.total, o.shipping_carrier, o.tracking_number,
                      o.created_at, COUNT(oi.id) AS item_count
               FROM orders o
               JOIN users u ON o.user_id = u.id
@@ -59,6 +59,7 @@ public static class OrderRoutes
         )).Select(r => new
         {
             id = ((Guid)r.id).ToString(),
+            order_number = (string)r.order_number,
             status = (string)r.status,
             total = (decimal)r.total,
             carrier = (string?)r.shipping_carrier,
@@ -89,7 +90,7 @@ public static class OrderRoutes
 
         await using var conn = await pool.OpenAsync();
         var order = await conn.QueryFirstOrDefaultAsync(
-            @"SELECT o.id, o.status, o.total, o.shipping_address, o.billing_address,
+            @"SELECT o.id, o.order_number, o.status, o.total, o.shipping_address, o.billing_address,
                      o.shipping_carrier, o.tracking_number, o.coupon_code,
                      o.discount_amount, o.created_at
               FROM orders o
@@ -141,6 +142,7 @@ public static class OrderRoutes
         return Results.Ok(new
         {
             id = ((Guid)order.id).ToString(),
+            order_number = (string)order.order_number,
             status = (string)order.status,
             total = (decimal)order.total,
             shipping_address = ParseJson(order.shipping_address),
@@ -188,7 +190,7 @@ public static class OrderRoutes
         await using var conn = await pool.OpenAsync();
         await using var tx = await conn.BeginTransactionAsync();
         var order = await conn.QueryFirstOrDefaultAsync(
-            @"SELECT o.id, o.status, o.total
+            @"SELECT o.id, o.order_number, o.status, o.total
               FROM orders o
               JOIN users u ON o.user_id = u.id
               WHERE o.id = @id AND u.email = @email
@@ -226,6 +228,7 @@ public static class OrderRoutes
         return Results.Ok(new
         {
             order_id = ((Guid)order.id).ToString(),
+            order_number = (string)order.order_number,
             status = "cancelled",
             refund_amount = (decimal)order.total,
         });
@@ -259,7 +262,7 @@ public static class OrderRoutes
         await using var conn = await pool.OpenAsync();
         await using var tx = await conn.BeginTransactionAsync();
         var order = await conn.QueryFirstOrDefaultAsync(
-            @"SELECT o.id, o.status, o.total, o.user_id
+            @"SELECT o.id, o.order_number, o.status, o.total, o.user_id
               FROM orders o
               JOIN users u ON o.user_id = u.id
               WHERE o.id = @id AND u.email = @email
@@ -326,6 +329,7 @@ public static class OrderRoutes
         {
             return_id = returnId.ToString(),
             order_id = ((Guid)order.id).ToString(),
+            order_number = (string)order.order_number,
             status = "requested",
             return_label_url = labelUrl,
             refund_amount = total,

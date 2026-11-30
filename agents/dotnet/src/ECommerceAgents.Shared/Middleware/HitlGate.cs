@@ -306,7 +306,8 @@ public sealed class HitlGate
         return new
         {
             status = "pending_approval",
-            message = ParkedReply(canonicalTool, toolInputJson, requestId),
+            // The sentence names the order by its number (EC-...); the stored input keeps the UUID.
+            message = ParkedReply(canonicalTool, await OrderRefs.DisplayInputJsonAsync(_pool, requester, toolInputJson, _logger), requestId),
             request_id = requestId,
         };
     }

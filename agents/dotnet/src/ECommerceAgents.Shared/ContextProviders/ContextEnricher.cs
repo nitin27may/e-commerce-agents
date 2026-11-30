@@ -79,7 +79,7 @@ public sealed class ContextEnricher(DatabasePool pool)
     )
     {
         return (await conn.QueryAsync(
-            @"SELECT o.id, o.status, o.total, o.created_at
+            @"SELECT o.id, o.order_number, o.status, o.total, o.created_at
               FROM orders o
               JOIN users u ON o.user_id = u.id
               WHERE u.email = @email
@@ -88,6 +88,7 @@ public sealed class ContextEnricher(DatabasePool pool)
             new { email, limit }
         )).Select(r => new RecentOrder(
             Id: ((Guid)r.id).ToString(),
+            OrderNumber: (string)r.order_number,
             Status: (string)r.status,
             Total: (decimal)r.total,
             CreatedAt: (DateTime)r.created_at
@@ -138,7 +139,7 @@ public sealed class ContextEnricher(DatabasePool pool)
             {
                 var date = order.CreatedAt.ToString("yyyy-MM-dd");
                 lines.Add(
-                    $"  - order_id={order.Id} | {order.Status} | ${order.Total:F2} | {date}"
+                    $"  - {order.OrderNumber} (order_id={order.Id}) | {order.Status} | ${order.Total:F2} | {date}"
                 );
             }
             lines.Add(RecentOrdersNote);
@@ -168,7 +169,7 @@ public sealed record UserProfile(
     decimal TotalSpend
 );
 
-public sealed record RecentOrder(string Id, string Status, decimal Total, DateTime CreatedAt);
+public sealed record RecentOrder(string Id, string OrderNumber, string Status, decimal Total, DateTime CreatedAt);
 
 public sealed record MemoryEntry(string Category, string Content, int Importance);
 
