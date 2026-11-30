@@ -17,6 +17,7 @@ the final answer is the last participant's fully-assembled turn.
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from typing import Any
 
 from orchestrator import handoff as handoff_module
 from orchestrator.events import OrchestrationEvent, adapt_workflow_event
@@ -24,6 +25,24 @@ from shared.run_usage import ORCHESTRATOR, begin_run_usage, usage_from_updates
 
 from .base import ModeCapabilities, RunContext
 from .grounded import grounded_run
+
+
+def conversation_input(history: list[dict[str, str]] | None, message: str) -> str | list[Any]:
+    """The workflow's input: the earlier turns, then the new message.
+
+    The triage agent decides who answers, so it must see what "it" or "that order" refers to; without the earlier turns
+    every follow-up was routed as a brand-new question. Earlier turns are marked ``from_history``: a remote specialist
+    rebuilds the conversation from the session itself (``shared/agent_host.py``), so ``shared/remote_agent.py`` does not
+    send them to it a second time. No history keeps the plain string input.
+    """
+    if not history:
+        return message
+    from shared.agent_host import _history_as_maf_messages
+
+    messages = _history_as_maf_messages(history, message)
+    for earlier in messages[:-1]:
+        earlier.additional_properties = {**(earlier.additional_properties or {}), "from_history": True}
+    return messages
 
 
 class HandoffMode:
@@ -64,7 +83,7 @@ class HandoffMode:
         current_speaker: str | None = None
         turns: list[tuple[str, list[str]]] = []
 
-        async for event in workflow.run(message, stream=True):
+        async for event in workflow.run(conversation_input(ctx.history, message), stream=True):
             etype = getattr(event, "type", None)
 
             if etype == "output":

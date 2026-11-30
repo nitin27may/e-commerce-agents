@@ -112,6 +112,32 @@ async def test_remote_client_flattens_multi_message_prompt(stub_transport: _Stub
 
 
 @pytest.mark.asyncio
+async def test_remote_client_skips_earlier_turns_the_specialist_rebuilds_itself(stub_transport: _StubTransport) -> None:
+    from orchestrator.modes.handoff_mode import conversation_input
+
+    client = RemoteSpecialistChatClient(name="order-management", url="http://o:8082/a2a")
+    history = [
+        {"role": "user", "content": "show me order EC-XEZERBWA"},
+        {"role": "assistant", "content": "It shipped yesterday."},
+    ]
+    await client.get_response(conversation_input(history, "when will it arrive?"))
+    body = json.loads(stub_transport.calls[0].content)
+    assert body["message"] == "when will it arrive?"
+
+
+def test_conversation_input_gives_the_triage_agent_the_earlier_turns() -> None:
+    from orchestrator.modes.handoff_mode import conversation_input
+
+    assert conversation_input([], "hi") == "hi"
+    messages = conversation_input(
+        [{"role": "user", "content": "the Sony XM5"}, {"role": "assistant", "content": "Here it is."}],
+        "is it in stock?",
+    )
+    assert [m.text for m in messages] == ["the Sony XM5", "Here it is.", "is it in stock?"]
+    assert [bool((m.additional_properties or {}).get("from_history")) for m in messages] == [True, True, False]
+
+
+@pytest.mark.asyncio
 async def test_remote_client_streaming_yields_single_chunk(stub_transport: _StubTransport) -> None:
     stub_transport.reply = "streamed reply"
     client = RemoteSpecialistChatClient(name="review-sentiment", url="http://r:8084/a2a")

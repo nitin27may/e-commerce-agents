@@ -24,6 +24,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from shared.a2a_server import A2AMount, mount_a2a
+from shared.context import current_session_id
 from shared.log_safe import log_safe
 from shared.prompt_loader import load_model_override, validate_model_overrides
 from shared.readiness import register_readiness
@@ -460,7 +461,9 @@ def create_agent_app(
             # Postgres rehydration via the session id header (audit fix #14).
             history = body.get("history", None)
             if not history:
-                session_id = request.headers.get("x-session-id", "")
+                # The verified session id the auth middleware resolved (the signed token's sid in token mode, where
+                # no x-session-id header is sent), falling back to the header for callers outside that middleware.
+                session_id = current_session_id.get("") or request.headers.get("x-session-id", "")
                 if session_id:
                     history = await _rehydrate_history_from_session(session_id)
 
@@ -515,7 +518,9 @@ def create_agent_app(
                 )
             history = body.get("history", None)
             if not history:
-                session_id = request.headers.get("x-session-id", "")
+                # The verified session id the auth middleware resolved (the signed token's sid in token mode, where
+                # no x-session-id header is sent), falling back to the header for callers outside that middleware.
+                session_id = current_session_id.get("") or request.headers.get("x-session-id", "")
                 if session_id:
                     history = await _rehydrate_history_from_session(session_id)
         except Exception:

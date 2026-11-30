@@ -83,3 +83,21 @@ async def test_a_failed_lookup_is_not_an_error(monkeypatch: pytest.MonkeyPatch) 
     oid = str(uuid.uuid4())
     assert await order_number_for(ALICE, oid) is None
     assert await display_input(ALICE, {"order_id": oid}) == {"order_id": oid}
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_workflow_resolves_an_order_number_only_among_the_callers_orders(db: asyncpg.Pool) -> None:
+    from orchestrator.modes.workflow_mode import _order_id_for_number
+    from shared.context import current_user_email
+
+    mine = await _order(db, ALICE)
+    theirs = await _order(db, BOB)
+    my_number = await db.fetchval("SELECT order_number FROM orders WHERE id = $1", mine)
+    their_number = await db.fetchval("SELECT order_number FROM orders WHERE id = $1", theirs)
+    token = current_user_email.set(ALICE)
+    try:
+        assert await _order_id_for_number(my_number.lower()) == mine
+        assert await _order_id_for_number(their_number) is None
+    finally:
+        current_user_email.reset(token)
