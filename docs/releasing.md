@@ -72,7 +72,9 @@ human check, not on whatever merged an hour ago.
 
 6. **Approve.** `release.yml` re-runs the full suite against the tag, checks that the tag matches
    `pyproject.toml` and that `CHANGELOG.md` has a matching section, then waits on the `release`
-   environment. Review the results and approve.
+   environment. Review the results and approve: open the run in a browser, click **Review deployments**,
+   tick `release` and choose **Approve and deploy**. The GitHub mobile app shows the run as waiting but
+   offers no approve button.
 
 7. **Verify the images are pullable anonymously.**
 
@@ -180,6 +182,7 @@ the next successful release; it is never moved backwards by hand.
 
 - **`build-images.yml` has no trigger of its own.** It is called by `tests.yml` (for `main`) and `release.yml` (for a tag); a build workflow with its own tag trigger would publish from a red commit.
 - **The release waits for a human.** `release.yml` stops at the `release` environment until the maintainer approves it; nobody should approve it through the API on their behalf.
+- **Approve in a browser.** The GitHub mobile app lists the waiting run but has no **Review deployments** button.
 - **Never move a published tag.** Fix forward with a new version.
 - **`db-init` is a twelfth image** used only by the Azure deployment, and the GHCR packages must be public for that path.
 
