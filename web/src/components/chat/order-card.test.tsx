@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { api, type OrderDetail } from "@/lib/api";
 import { ChatOrderCard } from "./order-card";
 
 describe("ChatOrderCard", () => {
@@ -95,6 +96,31 @@ describe("ChatOrderCard", () => {
       const data = { id: "order-1", status: "shipped", return_eligible: true };
       render(<ChatOrderCard data={data} />);
       expect(screen.queryByRole("button", { name: /return/i })).not.toBeInTheDocument();
+    });
+  });
+
+  describe("order number", () => {
+    afterEach(() => vi.restoreAllMocks());
+    const id = "9dee7fee-d86b-5cca-a912-4987f224d562";
+
+    it("shows the number the card carries, without asking the API", () => {
+      const spy = vi.spyOn(api, "getOrder");
+      render(<ChatOrderCard data={{ id, order_number: "EC-XEZERBWA", status: "delivered" }} />);
+      expect(screen.getByText("EC-XEZERBWA")).toBeInTheDocument();
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it("looks the number up when the model left it out of the card", async () => {
+      vi.spyOn(api, "getOrder").mockResolvedValue({ id, order_number: "EC-XEZERBWA" } as OrderDetail);
+      render(<ChatOrderCard data={{ id, status: "delivered" }} />);
+      expect(await screen.findByText("EC-XEZERBWA")).toBeInTheDocument();
+      expect(screen.queryByText("#9dee7fee")).not.toBeInTheDocument();
+    });
+
+    it("keeps the short id when the lookup fails", async () => {
+      vi.spyOn(api, "getOrder").mockRejectedValue(new Error("401"));
+      render(<ChatOrderCard data={{ id, status: "delivered" }} />);
+      expect(await screen.findByText("#9dee7fee")).toBeInTheDocument();
     });
   });
 });

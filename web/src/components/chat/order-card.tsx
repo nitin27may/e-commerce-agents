@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Clock, ExternalLink, MapPin, Navigation, Package, RotateCcw, Truck, XCircle } from "lucide-react";
+import { api } from "@/lib/api";
 import { OrderStatusBadge } from "@/components/status-badge";
 import { formatPrice } from "@/lib/format";
 import type { OrderData } from "@/lib/chat-schemas";
@@ -60,8 +62,32 @@ function lineTotal(item: OrderItem): number | null {
 
 const NO_TRACKING_STATUSES = new Set(["delivered", "returned", "cancelled"]);
 
-export function ChatOrderCard({ data, onAction }: ChatOrderCardProps) {
-  const orderId = data.id || data.order_id || "";
+/**
+ * The order's number when the card arrived without one. The model copies the card from a tool result and does not
+ * always carry order_number over; the number is a fact, so it comes from the API, not from the model. A failed
+ * lookup (a guest, the static preview, someone else's id) leaves the short-id fallback.
+ */
+function useOrderNumber(orderId: string, given: string | null | undefined): string | null {
+  const [fetched, setFetched] = useState<string | null>(null);
+  useEffect(() => {
+    if (given || !orderId) return;
+    let cancelled = false;
+    api
+      .getOrder(orderId)
+      .then((order) => {
+        if (!cancelled && order?.order_number) setFetched(order.order_number);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [orderId, given]);
+  return given || fetched;
+}
+
+export function ChatOrderCard({ data: card, onAction }: ChatOrderCardProps) {
+  const orderId = card.id || card.order_id || "";
+  const data = { ...card, order_number: useOrderNumber(orderId, card.order_number) ?? undefined };
   const items = data.items || [];
   const timeline = data.timeline || [];
   const address = formatAddress(data.shipping_address);
