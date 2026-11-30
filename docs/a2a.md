@@ -137,9 +137,14 @@ The signed token is that binding.
 
 | Mode | Orchestrator sends | Specialist accepts |
 |---|---|---|
-| `headers` | the `X-User-*` headers only (the original way) | the headers; any `X-User-Context` is ignored |
-| `both` (**default**, for one release) | the token **and** the headers | a token when present (a bad one is refused, never ignored; a header that contradicts it is refused); the headers when there is none. A mixed or half-upgraded deployment keeps working |
-| `token` | the token only (no `X-User-*`) | a verified token only; headers are not read for identity |
+| `token` (**default**) | the token only (no `X-User-*`) | a verified token only; headers are not read for identity |
+| `both` | the token **and** the headers | a token when present (a bad one is refused, never ignored; a header that contradicts it is refused); the headers when there is none. For a mixed or half-upgraded deployment; development only |
+| `headers` | the `X-User-*` headers only (the original way) | the headers; any `X-User-Context` is ignored. Development only |
+
+Outside development (any `ENVIRONMENT` other than `development`, `dev` or `test`, which every Azure deployment sets to
+`production`) both stacks refuse to start unless the mode is `token` and `A2A_IDENTITY_KEY` is set to a value different
+from `AGENT_SHARED_SECRET`. `scripts/azure-up.sh` generates that key. In development a weaker setting only logs a
+warning, so a local stack needs no extra configuration.
 
 **Token** (`shared/identity_token.py`, `Auth/UserContextToken.cs`; same format and key on both stacks, pinned by
 `agents/python/config/identity/testdata/user-context.v1.json`, which each stack verifies): a JWS compact JWT, `alg=HS256`,
@@ -160,11 +165,11 @@ default setup, and the same on both stacks.
 so a *compromised specialist* is not stopped by this. It adds: a request cannot be replayed at *another* specialist or
 after it expires; and a header forged beside a valid token is refused. A caller that holds only `X-Agent-Secret` (a
 leaked compose file, an SSRF) is stopped from choosing its user **only when both** hold: `A2A_IDENTITY=token` **and**
-`A2A_IDENTITY_KEY` set to a value **different from** the shared secret. Under the default `both`, a caller that omits
-the token and sends forged `X-User-*` headers is believed (that is what keeps a half-upgraded deployment working), and
-with no distinct key the shared secret is also the signing key, so holding it is holding the key. Starting in `token`
-mode with the key empty or equal to `AGENT_SHARED_SECRET` logs a warning (`settings.a2a_identity_key_not_distinct`, on
-both stacks; the key is never logged).
+`A2A_IDENTITY_KEY` set to a value **different from** the shared secret, which is why production refuses anything else.
+Under `both` or `headers`, a caller that omits the token and sends forged `X-User-*` headers is believed, and with no
+distinct key the shared secret is also the signing key, so holding it is holding the key. In development, starting in
+`token` mode with the key empty or equal to `AGENT_SHARED_SECRET` logs a warning (`settings.a2a_identity_key_not_distinct`,
+on both stacks; the key is never logged).
 
 **No replay protection within the lifetime.** `jti` is minted, and nothing checks it: no specialist keeps a seen-`jti`
 set. A captured request replays at the *same* specialist until `exp` plus the 30 second leeway (default five minutes,

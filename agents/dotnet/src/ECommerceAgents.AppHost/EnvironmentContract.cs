@@ -56,7 +56,7 @@ public static class EnvironmentContract
         new("RETURN_HITL_THRESHOLD", "500"),
         new("HANDOFF_AUTONOMOUS_MODE", "true"),
         new("A2A_TRANSPORT", "legacy"),
-        new("A2A_IDENTITY", "both"),
+        new("A2A_IDENTITY", "token"),
         new("A2A_IDENTITY_KEY", "", Secret: true),
         new("A2A_IDENTITY_TTL_SECONDS", "300"),
     ];

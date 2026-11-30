@@ -350,7 +350,7 @@ public sealed record AgentSettings
     /// verifies a token when one is present (a header that contradicts it is refused) and falls back to the headers when
     /// there is none, so a mixed or half-upgraded deployment keeps working. See <see cref="Auth.UserContextToken"/>.
     /// </summary>
-    public string A2aIdentity { get; init; } = "both";
+    public string A2aIdentity { get; init; } = "token";
 
     /// <summary>
     /// <c>A2A_IDENTITY_KEY</c>: the key the token is signed with (HKDF-derived). Empty uses

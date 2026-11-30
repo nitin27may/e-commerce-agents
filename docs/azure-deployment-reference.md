@@ -160,7 +160,7 @@ Images come from `ghcr.io/nitin27may/e-commerce-agents/<service>:<imageTag>`. Th
 | Redis | `redis:8` container app (`ca-redis`) | Azure Managed Redis (`Microsoft.Cache/redisEnterprise`, `Balanced_B0`, TLS on port 10000), connection string in Key Vault |
 | Images | GHCR at the pinned tag | ACR (Basic) filled by `az acr import` from GHCR, pulled with the identity (`AcrPull`) |
 | Model auth | account key from Key Vault | Entra ID through the identity; local auth disabled on the account |
-| A2A identity | `both` | `token`, with the distinct `A2A_IDENTITY_KEY` that preprovision generates |
+| A2A identity | `token`, with the distinct `A2A_IDENTITY_KEY` that preprovision generates | same |
 
 **`small`** (the default, `infra/profiles/small.json`; [stages and costs](azure-deployment-stages.md)) is the demo topology at its smallest, **with Foundry**: the AIServices account, a Foundry project, a `gpt-4.1-mini` chat deployment (GlobalStandard, 100K TPM) and a `text-embedding-3-small` deployment (30K TPM), each named after its model so the cost guard can price a turn. Every HTTP app scales 0 to 1 (the worker and Redis hold one replica), orchestrator 0.5 vCPU, Postgres B1ms 32 GB, Log Analytics capped at 0.1 GB/day, budget 10 with alerts at 50, 80 and 100 percent actual. It has no Managed Redis, ACR, APIM or private networking. `deployOpenAi=false` stays an option for a subscription with no model quota:
 

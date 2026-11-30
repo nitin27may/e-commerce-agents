@@ -66,7 +66,10 @@ class InjectionDetectionChatMiddleware(ChatMiddleware):
             if flags is not None:
                 flags["injection_detected"] = True
 
-            if settings.GUARDRAILS_BLOCK_ON_INJECTION:
+            # Block only when the customer's newest message carries the markers. History and tool results are
+            # recorded above but never block: one flagged turn would otherwise refuse every later turn of the
+            # conversation, and a review quoting an attack would refuse a shopper who never wrote it.
+            if settings.GUARDRAILS_BLOCK_ON_INJECTION and self._latest_user_flagged(context):
                 logger.warning("guardrails.injection_blocked blocking=True")
                 if flags is not None:
                     flags["injection_blocked"] = True
@@ -78,6 +81,17 @@ class InjectionDetectionChatMiddleware(ChatMiddleware):
             logger.info("guardrails.injection_detected blocking=False")
 
         await call_next()
+
+    @staticmethod
+    def _latest_user_flagged(context: ChatContext) -> bool:
+        for message in reversed(getattr(context, "messages", None) or []):
+            if str(getattr(message, "role", "")).lower() != "user":
+                continue
+            return any(
+                isinstance(getattr(content, "text", None), str) and contains_injection_markers(content.text)
+                for content in getattr(message, "contents", None) or []
+            )
+        return False
 
     @staticmethod
     def _flagged(context: ChatContext) -> bool:

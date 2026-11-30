@@ -450,7 +450,6 @@ Every secret the small deployment still contains, and whether it can go:
 | `seed-staff-password` | the seeded admin, support and seller logins; read only by `job-db-init` | You choose it. Removable after the first successful bootstrap, but a re-run of the job needs it. The seeded customers' passwords are public by design |
 | *Dropped in this profile:* `azure-openai-key` | the model account key | Gone: identity auth, local auth disabled |
 | *Dropped:* `postgres-admin-password` | a duplicate of the password in `database-url` | Gone |
-| *Dropped:* `a2a-identity-key` | A2A user-context token key | Gone: `A2A_IDENTITY=both` falls back to the agent secret. Needed distinct only for `token` mode |
 | *Dropped:* `oauth-seed-key`, `auth-signing-key-encryption-key` | the optional OAuth auth server | Gone unless `deployAuthServer` is on (they are read only with `AUTH_MODE=oauth`) |
 | *Only with `--llm openai`:* `llm-api-key` | your external model endpoint | Not removable: that provider has no Azure identity |
 

@@ -175,9 +175,9 @@ These came out of reading the code for this page. The return-label match is fixe
   (`uuid4().hex[:12]`) and unknown-token 404s are not rate limited.
 - **`MCP_AUTH_ENABLED=false` leaves `/mcp` open.** That is the documented default for local use; anything that can
   reach the port can call the tools. Network policy is the only guard until the flag is on.
-- **Under `A2A_IDENTITY=both` (the default) a caller holding only the agent secret can pick its user** by
-  forging the forwarded headers. `A2A_IDENTITY=token` with a distinct `A2A_IDENTITY_KEY` closes it
-  (see [a2a.md](a2a.md)).
+- **In development, `A2A_IDENTITY=both` or `headers`, or `token` without a distinct key, lets a caller holding only
+  the agent secret pick its user.** The default is `token`, and outside development both stacks refuse to start
+  without a distinct `A2A_IDENTITY_KEY` (see [a2a.md](a2a.md)).
 - **`POST /api/chat*` accepts anonymous callers** by design (product discovery for logged-out shoppers), with an
   empty identity and a per-address rate limit. A present-but-invalid token is still a 401, not a downgrade to
   anonymous.

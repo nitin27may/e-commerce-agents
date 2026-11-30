@@ -534,7 +534,7 @@ Every specialist registers these through `create_agent_app()` (Python) or `Agent
 
 ### Identity
 
-The caller authenticates with `X-Agent-Secret` and says which user the call is for. With `A2A_IDENTITY=both` (the default) that is the `X-User-Email` / `X-User-Role` / `X-Session-Id` headers plus a signed, short-lived, audience-bound `X-User-Context` token; `token` mode drops the headers. The token format and the limits of the symmetric key are in [a2a.md](a2a.md#identity-the-signed-user-context-token).
+The caller authenticates with `X-Agent-Secret` and says which user the call is for. With `A2A_IDENTITY=token` (the default, and the only mode allowed outside development) that is a signed, short-lived, audience-bound `X-User-Context` token; `both` and `headers` add or use the `X-User-Email` / `X-User-Role` / `X-Session-Id` headers instead. The token format and the limits of the symmetric key are in [a2a.md](a2a.md#identity-the-signed-user-context-token).
 
 ### Request format
 

@@ -24,7 +24,6 @@ from collections.abc import Awaitable, Callable
 from typing import Any, NamedTuple
 from uuid import UUID
 
-from shared.config import settings
 from shared.guardrails.roles import required_roles
 from shared.log_safe import log_safe
 
@@ -101,9 +100,7 @@ def _tool_roles(agent: Any, tool_name: str) -> frozenset[str] | None:
 
 
 def role_refusal(agent: Any, tool_name: str, role: str) -> str | None:
-    """The sentence for a caller whose role the tool's ``@requires_role`` excludes, else ``None``."""
-    if not settings.GUARDRAILS_ENABLED:
-        return None
+    """The sentence for a caller whose role the tool's ``@requires_role`` excludes, else ``None``. Always on."""
     allowed = _tool_roles(agent, tool_name)
     if allowed is None or (role or "").lower() in allowed:
         return None

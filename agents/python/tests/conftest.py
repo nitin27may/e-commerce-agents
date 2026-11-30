@@ -26,6 +26,12 @@ import redis.asyncio as redis_asyncio
 from testcontainers.community.postgres import PostgresContainer
 from testcontainers.community.redis import RedisContainer
 
+# The product default is A2A_IDENTITY=token (and outside development anything else is refused at startup). Most of
+# this suite drives specialists the way a caller with plain x-user-* headers would: protocol conformance, limits,
+# resume authorization. It pins that mode explicitly here rather than inherit a default it was not written for;
+# tests about the identity modes set the one they exercise (test_a2a_identity_defaults.py covers the defaults).
+os.environ.setdefault("A2A_IDENTITY", "both")
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 POSTGRES_DIR = REPO_ROOT / "docker" / "postgres"
 

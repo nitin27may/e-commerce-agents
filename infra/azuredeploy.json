@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.49.2.45890",
-      "templateHash": "10288681985382241198"
+      "templateHash": "11721640997049977373"
     }
   },
   "parameters": {
@@ -367,7 +367,7 @@
         "httpConcurrency": 20
       },
       "openAiAuth": "key",
-      "a2aIdentity": "both",
+      "a2aIdentity": "token",
       "imageSource": "ghcr",
       "network": {
         "enabled": false,
@@ -478,7 +478,7 @@
         "orchestratorMemory": "1Gi"
       },
       "openAiAuth": "identity",
-      "a2aIdentity": "both",
+      "a2aIdentity": "token",
       "imageSource": "ghcr",
       "network": {
         "enabled": false,
@@ -814,7 +814,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.49.2.45890",
-              "templateHash": "3361048148367437018"
+              "templateHash": "14640133059503217637"
             }
           },
           "parameters": {
@@ -897,7 +897,7 @@
               "type": "bool",
               "defaultValue": true,
               "metadata": {
-                "description": "Write a2a-identity-key, oauth-seed-key and auth-signing-key-encryption-key. The first is optional outside token mode (the key falls back to the agent secret) and the other two are read only with AUTH_MODE=oauth; the small profile turns them off unless the auth server is deployed."
+                "description": "Write oauth-seed-key and auth-signing-key-encryption-key, read only with AUTH_MODE=oauth; the small profile turns them off unless the auth server is deployed. a2a-identity-key is always written."
               }
             },
             "storeLlmApiKey": {
@@ -997,7 +997,6 @@
               ]
             },
             {
-              "condition": "[parameters('storeAuthSecrets')]",
               "type": "Microsoft.KeyVault/vaults/secrets",
               "apiVersion": "2025-05-01",
               "name": "[format('{0}/{1}', parameters('name'), 'a2a-identity-key')]",
@@ -2947,7 +2946,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.49.2.45890",
-              "templateHash": "6287192627815204975"
+              "templateHash": "16059094510087848400"
             }
           },
           "functions": [
@@ -3144,13 +3143,13 @@
             },
             "a2aIdentity": {
               "type": "string",
-              "defaultValue": "both",
+              "defaultValue": "token",
               "allowedValues": [
                 "both",
                 "token"
               ],
               "metadata": {
-                "description": "Wire the A2A user context: both (headers and signed token, default) or token (signed token only; needs a distinct A2A_IDENTITY_KEY, which preprovision generates)."
+                "description": "Wire the A2A user context: token (signed token only, default; needs a distinct A2A_IDENTITY_KEY, which preprovision generates) or both (headers and signed token; refused at startup outside development)."
               }
             },
             "managedRedis": {
@@ -3219,7 +3218,7 @@
               "type": "bool",
               "defaultValue": true,
               "metadata": {
-                "description": "Mount a2a-identity-key, oauth-seed-key and auth-signing-key-encryption-key. False (small) when the auth server is off and the A2A key is the agent secret: those three are not in Key Vault then."
+                "description": "Mount oauth-seed-key and auth-signing-key-encryption-key. False (small) when the auth server is off: those two are not in Key Vault then. a2a-identity-key is always mounted."
               }
             }
           },
@@ -3269,7 +3268,7 @@
             "redisContainerName": "ca-redis",
             "redisEnv": "[if(parameters('managedRedis'), createArray(), createArray(if(variables('isDotnet'), createObject('name', 'ConnectionStrings__Redis', 'value', format('{0}:6379', variables('redisContainerName'))), createObject('name', 'REDIS_URL', 'value', format('redis://{0}:6379', variables('redisContainerName'))))))]",
             "redisSecretEnv": "[if(parameters('managedRedis'), createArray(if(variables('isDotnet'), createObject('env', 'ConnectionStrings__Redis', 'secret', 'redis-connection-string'), createObject('env', 'REDIS_URL', 'secret', 'redis-url'))), createArray())]",
-            "backendSecretEnvCore": "[concat(createArray(createObject('env', 'DATABASE_URL', 'secret', 'database-url'), createObject('env', 'JWT_SECRET', 'secret', 'jwt-secret'), createObject('env', 'AGENT_SHARED_SECRET', 'secret', 'agent-shared-secret')), if(parameters('includeAuthSecrets'), createArray(createObject('env', 'A2A_IDENTITY_KEY', 'secret', 'a2a-identity-key'), createObject('env', 'OAUTH_SEED_KEY', 'secret', 'oauth-seed-key'), createObject('env', 'AUTH_SIGNING_KEY_ENCRYPTION_KEY', 'secret', 'auth-signing-key-encryption-key')), createArray()), if(and(equals(parameters('llmProvider'), 'azure'), equals(parameters('openAiAuth'), 'key')), createArray(createObject('env', 'AZURE_OPENAI_KEY', 'secret', 'azure-openai-key')), createArray()), if(equals(parameters('llmProvider'), 'openai'), createArray(createObject('env', 'OPENAI_API_KEY', 'secret', 'llm-api-key')), createArray()))]",
+            "backendSecretEnvCore": "[concat(createArray(createObject('env', 'DATABASE_URL', 'secret', 'database-url'), createObject('env', 'JWT_SECRET', 'secret', 'jwt-secret'), createObject('env', 'AGENT_SHARED_SECRET', 'secret', 'agent-shared-secret'), createObject('env', 'A2A_IDENTITY_KEY', 'secret', 'a2a-identity-key')), if(parameters('includeAuthSecrets'), createArray(createObject('env', 'OAUTH_SEED_KEY', 'secret', 'oauth-seed-key'), createObject('env', 'AUTH_SIGNING_KEY_ENCRYPTION_KEY', 'secret', 'auth-signing-key-encryption-key')), createArray()), if(and(equals(parameters('llmProvider'), 'azure'), equals(parameters('openAiAuth'), 'key')), createArray(createObject('env', 'AZURE_OPENAI_KEY', 'secret', 'azure-openai-key')), createArray()), if(equals(parameters('llmProvider'), 'openai'), createArray(createObject('env', 'OPENAI_API_KEY', 'secret', 'llm-api-key')), createArray()))]",
             "backendSecretEnv": "[concat(variables('backendSecretEnvCore'), variables('redisSecretEnv'))]",
             "batchSecretEnv": "[if(variables('isDotnet'), variables('backendSecretEnvCore'), variables('backendSecretEnv'))]",
             "authEnv": "[if(parameters('deployAuthServer'), createArray(createObject('name', 'AUTH_MODE', 'value', 'oauth'), createObject('name', 'AUTH_SERVER_ISSUER', 'value', variables('authServerUrl')), createObject('name', 'AUTH_SERVER_JWKS_URL', 'value', format('{0}/.well-known/jwks.json', variables('authServerUrl'))), createObject('name', 'AUTH_SERVER_TOKEN_URL', 'value', format('{0}/oauth/token', variables('authServerUrl')))), createArray(createObject('name', 'AUTH_MODE', 'value', 'local')))]",

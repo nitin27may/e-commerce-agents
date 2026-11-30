@@ -156,10 +156,10 @@ async def test_process_refund_allowed_for_admin() -> None:
 # ─────────────────────── disabled bypass (representative) ────────────────────
 
 
-async def test_guardrails_disabled_bypasses_tool_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_guardrails_disabled_still_enforces_the_tool_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+    # GUARDRAILS_ENABLED switches the guardrail layers, not authorization: turning it off to debug a false positive
+    # must not let a customer call a seller tool.
     monkeypatch.setattr(settings, "GUARDRAILS_ENABLED", False)
     current_user_role.set("customer")
     result = await calculate_fulfillment_plan(product_ids=[], destination_region="east")
-    # With guardrails off, the role check is skipped entirely and we reach the
-    # tool's own validation ("No product IDs provided"), not permission_denied.
-    assert result == {"error": "No product IDs provided"}
+    assert result["error"] == "permission_denied"

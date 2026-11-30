@@ -85,11 +85,11 @@ fi
 
 # Token identity needs a key of its own: under the default the key falls back to AGENT_SHARED_SECRET, which
 # every caller already holds, so the token would prove nothing (docs/a2a.md). Generated per run, never stored.
-if [[ "${A2A_IDENTITY:-both}" == "token" ]]; then
+if [[ "${A2A_IDENTITY:-token}" == "token" ]]; then
   export A2A_IDENTITY_KEY="${A2A_IDENTITY_KEY:-$(gen)}"
   [[ "$A2A_IDENTITY_KEY" != "$AGENT_SHARED_SECRET" ]] || fail "A2A_IDENTITY_KEY must differ from AGENT_SHARED_SECRET"
 fi
-echo "--- wire: A2A_TRANSPORT=${A2A_TRANSPORT:-legacy} A2A_IDENTITY=${A2A_IDENTITY:-both}"
+echo "--- wire: A2A_TRANSPORT=${A2A_TRANSPORT:-legacy} A2A_IDENTITY=${A2A_IDENTITY:-token}"
 
 dump_logs() {
   $ATTACH && return 0

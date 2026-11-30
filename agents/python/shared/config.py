@@ -311,7 +311,7 @@ class Settings(BaseSettings):
     # refused and the headers are ignored. `both` (default, for one release): the orchestrator sends both,
     # a specialist verifies a token when one is present (a header that contradicts it is refused) and falls
     # back to the headers when there is none, so a mixed or half-upgraded deployment keeps working.
-    A2A_IDENTITY: Literal["headers", "token", "both"] = "both"
+    A2A_IDENTITY: Literal["headers", "token", "both"] = "token"
     # The key the token is signed with, HKDF-derived. Empty uses AGENT_SHARED_SECRET (nothing new to distribute).
     # Set it to a value different from the shared secret so that holding X-Agent-Secret alone no longer lets a
     # caller choose its user. Must be identical on the orchestrator and every specialist, on both stacks.
@@ -686,9 +686,21 @@ class Settings(BaseSettings):
         # `token` mode only protects against a caller holding just X-Agent-Secret when the signing key is a different
         # secret; with no key (it falls back to the shared secret) or the same value, holding the secret is holding the
         # key. Name the variables, never a value.
+        # Outside development both are refused at startup: headers (or both) let any holder of the shared secret send
+        # x-user-role: admin, and a key that is not distinct lets the same holder mint tokens.
         identity_key = self.A2A_IDENTITY_KEY.strip()
         shared_secret = self.AGENT_SHARED_SECRET.strip()
+        if is_prod and self.A2A_IDENTITY != "token":
+            raise ValueError(
+                f"A2A_IDENTITY={self.A2A_IDENTITY} trusts plain identity headers between agents; outside development "
+                "it must be token, with A2A_IDENTITY_KEY set to a secret different from AGENT_SHARED_SECRET"
+            )
         if self.A2A_IDENTITY == "token" and (not identity_key or identity_key == shared_secret):
+            if is_prod:
+                raise ValueError(
+                    "A2A_IDENTITY_KEY must be set, and differ from AGENT_SHARED_SECRET, outside development: "
+                    "otherwise a caller holding only the shared secret can mint user-context tokens"
+                )
             logger.warning(
                 "settings.a2a_identity_key_not_distinct mode=token reason=%s: a caller holding only the shared secret "
                 "can still mint user-context tokens; set A2A_IDENTITY_KEY to a different secret",
