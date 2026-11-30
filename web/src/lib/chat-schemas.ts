@@ -89,6 +89,7 @@ export const OrderDataSchema = z
   .object({
     id: optionalSafeString,
     order_id: optionalSafeString,
+    order_number: optionalSafeString,
     status: optionalSafeString,
     total: positiveNumber.optional(),
     date: optionalSafeString,

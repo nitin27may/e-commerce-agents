@@ -30,7 +30,21 @@ export function formatDuration(ms: number | null | undefined): string {
   return `${(ms / 1000).toFixed(2)}s`;
 }
 
-/** The first eight characters of an order id: the one short form used on every page and card. */
+/**
+ * How the store names an order: its order number (EC-7K3P9Q2M, migration 0021), the code a customer reads out to
+ * support. Payloads that predate order numbers fall back to the first eight characters of the id.
+ */
+export function orderLabel(order: {
+  order_number?: string | null;
+  id?: string | null;
+  order_id?: string | null;
+}): string {
+  if (order.order_number) return order.order_number;
+  const id = order.id ?? order.order_id;
+  return id ? `#${shortOrderId(id)}` : "";
+}
+
+/** The first eight characters of an order id: the fallback when a payload has no order number. */
 export function shortOrderId(id: string | null | undefined): string {
   if (!id) return "";
   return id.slice(0, 8);

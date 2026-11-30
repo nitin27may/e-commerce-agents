@@ -5,7 +5,8 @@ import { OrderStatusBadge } from "@/components/status-badge";
 import { formatPrice } from "@/lib/format";
 import type { OrderData } from "@/lib/chat-schemas";
 import { CardAction, ChatCard } from "./chat-card";
-import { formatCardDate, humanizeEnum, shortOrderId } from "./card-format";
+import { formatCardDate, humanizeEnum } from "./card-format";
+import { orderLabel } from "@/lib/format";
 
 interface ChatOrderCardProps {
   data: OrderData;
@@ -96,13 +97,13 @@ export function ChatOrderCard({ data, onAction }: ChatOrderCardProps) {
   return (
     <ChatCard
       icon={Package}
-      label={orderId ? `Order ${shortOrderId(orderId)}` : "Order"}
+      label={orderId || data.order_number ? `Order ${orderLabel(data)}` : "Order"}
       title={
         <span className="flex items-center gap-2">
           <span>Order</span>
-          {orderId && (
-            <span className="font-mono text-xs text-muted-foreground" title={orderId}>
-              #{shortOrderId(orderId)}
+          {(orderId || data.order_number) && (
+            <span className="font-mono text-xs text-muted-foreground" title={orderId || undefined}>
+              {orderLabel(data)}
             </span>
           )}
           {data.status && <OrderStatusBadge status={data.status} />}

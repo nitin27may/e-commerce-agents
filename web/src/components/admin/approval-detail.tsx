@@ -1,5 +1,5 @@
 import type { ApprovalDetail } from "@/lib/api";
-import { formatPrice, shortOrderId } from "@/lib/format";
+import { formatPrice, orderLabel } from "@/lib/format";
 import { humanizeEnum } from "@/components/chat/card-format";
 
 type Facts = Record<string, unknown>;
@@ -23,11 +23,11 @@ function factRows(facts: Facts): [string, string][] {
     });
 }
 
-function requestRows(input: Facts): [string, string][] {
+function requestRows(input: Facts, orderNumber?: string | null): [string, string][] {
   return Object.entries(input)
     .filter(([, v]) => v !== null && v !== undefined && v !== "" && typeof v !== "object")
     .map(([key, value]) => {
-      if (key === "order_id") return ["Order", `#${shortOrderId(String(value))}`];
+      if (key === "order_id") return ["Order", orderLabel({ order_number: orderNumber, id: String(value) })];
       if (key === "refund_method") return ["Refund method", humanizeEnum(String(value))];
       return [humanizeEnum(key), String(value)];
     });
@@ -57,8 +57,8 @@ export function ApprovalDetailView({ detail }: { detail: ApprovalDetail }) {
   };
   const reasons = recommendation.reasons ?? [];
   const facts = factRows(recommendation.evidence?.facts ?? {});
-  const source = (detail.source_detail ?? {}) as { tool_input?: Facts };
-  const request = requestRows(source.tool_input ?? {});
+  const source = (detail.source_detail ?? {}) as { tool_input?: Facts; order_number?: string | null };
+  const request = requestRows(source.tool_input ?? {}, source.order_number);
 
   return (
     <div className="mt-2 space-y-3 rounded-lg border bg-muted/30 p-3">
