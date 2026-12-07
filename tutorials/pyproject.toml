@@ -51,7 +51,7 @@ dependencies = [
     "pydantic==2.14.4",
     # Chapter 07 — observability: chapter code builds its own TracerProvider
     # and span exporters, so the SDK (not just the API) is a direct import.
-    "opentelemetry-sdk==1.45.2",
+    "opentelemetry-sdk==1.46.0",
 ]
 
 [project.optional-dependencies]
