@@ -314,6 +314,10 @@ The `web/Dockerfile` uses a 3-stage build for minimal production images:
 
 The final image contains only the standalone server, static assets, and public directory -- no `node_modules` or source code.
 
+`deps` and `builder` run on the build machine's platform (`--platform=${BUILDPLATFORM:-linux/amd64}`), so a
+multi-arch build never runs Node under QEMU. `deps` installs native packages for both `x64` and `arm64`. Keep any
+`RUN` that needs Node out of the `runner` stage.
+
 ## 7. Local Development
 
 For faster iteration, run infrastructure in Docker and agents/frontend locally.

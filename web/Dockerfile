@@ -3,7 +3,11 @@
 # Multi-stage build: deps → build → runtime
 # ============================================================
 
-FROM node:26-alpine AS base
+# deps and builder run on the build machine's own platform, never under QEMU: Node under
+# emulation hits "Illegal instruction" and `pnpm install` then hangs until the job times out.
+# The JavaScript output is the same for every target; native packages are handled in deps.
+# The fallback is for the classic builder (`az acr build`), which leaves BUILDPLATFORM empty.
+FROM --platform=${BUILDPLATFORM:-linux/amd64} node:26-alpine AS base
 
 # Install pnpm (pin v10.x; v11 errors on ignored build scripts). Corepack is not bundled
 # with Node 25+, so pnpm comes from npm.
@@ -13,7 +17,8 @@ RUN npm install -g pnpm@10.15.0
 FROM base AS deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile --ignore-scripts
+# Native packages (sharp) for both published architectures, whichever one this stage runs on.
+RUN pnpm install --frozen-lockfile --ignore-scripts --cpu=x64 --cpu=arm64
 
 # ── Build ────────────────────────────────────────────────────
 FROM base AS builder
@@ -31,7 +36,8 @@ ENV CI=true
 RUN pnpm build
 
 # ── Runtime ──────────────────────────────────────────────────
-FROM base AS runner
+# The target platform's image. Nothing here runs Node at build time.
+FROM node:26-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
