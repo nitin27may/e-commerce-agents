@@ -19,6 +19,9 @@
     <PackageReference Include="Aspire.Hosting.Redis" />
     <PackageReference Include="Aspire.Hosting.Python" />
     <PackageReference Include="Aspire.Hosting.JavaScript" />
+    <PackageReference Include="OpenTelemetry" VersionOverride="1.22.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" VersionOverride="1.22.0" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" VersionOverride="1.22.0" />
   </ItemGroup>
 
 </Project>
