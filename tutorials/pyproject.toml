@@ -29,8 +29,8 @@ dependencies = [
     #     same flag on orchestrator/agent.py::create_orchestrator_agent()
     #     and shared/remote_agent.py::make_remote_specialist_agent() in
     #     agents/python. Chapter 14's Agent construction needs the same flag.
-    "agent-framework-core==1.26.0",
-    "agent-framework-openai==1.18.2",
+    "agent-framework-core==1.29.0",
+    "agent-framework-openai==1.19.1",
     # Chapters 12-16 — orchestration builders (Sequential, Concurrent,
     # Handoff, GroupChat, Magentic)
     "agent-framework-orchestrations==1.4.2",
@@ -46,19 +46,19 @@ dependencies = [
     # `all` extra, which this repo deliberately does not use — without it every MCP connect fails.
     "tenacity>=9.1.4,<10",
     # Chapter 19 — declarative workflows parse workflow.yaml directly
-    "pyyaml==6.0.4",
+    "pyyaml==6.0.5",
     # Chapters 02, 06 — tool argument schemas
     "pydantic==2.14.4",
     # Chapter 07 — observability: chapter code builds its own TracerProvider
     # and span exporters, so the SDK (not just the API) is a direct import.
-    "opentelemetry-sdk==1.45.2",
+    "opentelemetry-sdk==1.46.2",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
     "pytest-asyncio>=0.24",
-    "ruff==0.17.6",
+    "ruff==0.17.8",
     # Chapters 01-04 notebooks: executed headlessly by
     # tutorials/tests/test_notebooks.py (nbclient runs the cells in an ipykernel).
     "nbclient>=0.10,<1",
